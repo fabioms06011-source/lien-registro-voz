@@ -179,9 +179,20 @@
   /* Visão geral */
   .vg-topo { border-top-color: #f7631b; }
   .vg-num { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 12px; }
-  .vg-num div { background: #f4f4f5; border-radius: 10px; padding: 8px 4px; text-align: center; }
-  .vg-num b { display: block; font-size: 22px; color: #f7631b; line-height: 1.1; }
-  .vg-num span { font-size: 11.5px; color: #56565a; }
+  .vg-q { background: #f4f4f5; border: 2px solid transparent; border-radius: 12px; padding: 9px 2px 8px; text-align: center; font-weight: 400; color: #56565a; position: relative; }
+  .vg-q b { display: block; font-size: 22px; color: #f7631b; line-height: 1.1; }
+  .vg-q span { font-size: 11.5px; }
+  .vg-q::after { content: 'ver ▾'; display: block; font-size: 10.5px; color: #a1a1a6; margin-top: 2px; }
+  .vg-q.on { background: linear-gradient(135deg, #ff8a1f 0%, #f7631b 100%); color: #fff; box-shadow: 0 4px 12px rgba(247,99,27,.35); }
+  .vg-q.on b { color: #fff; }
+  .vg-q.on::after { content: 'mostrando'; color: #fff3e8; font-weight: 700; }
+  .vg-q:active { transform: scale(.97); }
+  .vg-foco { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #2d2d2d; color: #fff; border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .vg-foco button { width: auto; flex: 0 0 auto; background: rgba(255,255,255,.14); color: #fff; font-size: 12.5px; padding: 6px 10px; border-radius: 999px; }
+  .vg-cx { border-left-color: #56565a; }
+  .vg-cx.pauta { border-left-color: #f7631b; }
+  .vg-cx .vg-texto { font-size: 15.5px; margin: 6px 0 4px; }
+  .vg-cx small { color: #6b6b70; font-size: 12.5px; }
   .vg-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #ececee; border-radius: 12px; padding: 3px; margin-bottom: 10px; }
   .vg-modo button { background: none; color: #56565a; padding: 10px; border-radius: 10px; }
   .vg-modo button.on { background: #2d2d2d; color: #fff; }
@@ -413,21 +424,18 @@
     <button type="button" class="voltar" data-voltar id="vgVoltar">← Início</button>
     <div class="card vg-topo">
       <h2>Visão geral</h2>
-      <p class="sub">Cada atividade aparece com a linha inteira do Mapa e a regra ligada. Para mudar o andamento, escolha em "Como está" no próprio cartão: salva na hora.</p>
+      <p class="sub">Toque num quadro para ver só aquilo. Para mudar o andamento, escolha em "Como está" no próprio cartão: salva na hora.</p>
       <div class="vg-num">
-        <div><b id="vgCaixa">–</b><span>na Caixa</span></div>
-        <div><b id="vgAtiv">–</b><span>atividades</span></div>
-        <div><b id="vgRegras">–</b><span>regras</span></div>
-        <div><b id="vgSemRegra">–</b><span>sem regra</span></div>
-      </div>
-      <div class="vg-modo">
-        <button type="button" id="vgModoMapa" class="on">🗂 Atividades</button>
-        <button type="button" id="vgModoReg">📘 Regras</button>
+        <button type="button" class="vg-q" data-foco="caixa"><b id="vgCaixa">–</b><span>na Caixa</span></button>
+        <button type="button" class="vg-q on" data-foco="mapa"><b id="vgAtiv">–</b><span>atividades</span></button>
+        <button type="button" class="vg-q" data-foco="regras"><b id="vgRegras">–</b><span>regras</span></button>
+        <button type="button" class="vg-q" data-foco="semregra"><b id="vgSemRegra">–</b><span>sem regra</span></button>
       </div>
       <input type="search" id="vgBusca" placeholder="🔎 Procurar atividade, regra, nome…">
       <div class="vg-filtros" id="vgStatus"></div>
       <select id="vgGrupo"></select>
     </div>
+    <div class="vg-foco" id="vgFoco"><span id="vgFocoTxt"></span><button type="button" id="vgTudo" hidden>✕ Ver todas as atividades</button></div>
     <p class="conta" id="vgConta"></p>
     <div id="vgLista"></div>
   </section>
@@ -1130,24 +1138,39 @@
       el('vgAtiv').textContent = d.mapa.length;
       el('vgRegras').textContent = d.regras.length;
       el('vgSemRegra').textContent = d.mapa.filter(function (m) { return !codigosDe(m.regra).length; }).length;
-      montarFiltros(); desenharVisao();
+      modoVisao(vg.foco || 'mapa');
     });
   }
+  /* Quadros do topo: caixa | mapa | regras | semregra. Tocar isola aquele resultado. */
   function modoVisao(m) {
-    vg.modo = m; vg.status = ''; vg.grupo = '';
-    el('vgModoMapa').classList.toggle('on', m === 'mapa');
-    el('vgModoReg').classList.toggle('on', m === 'regras');
+    vg.semRegra = (m === 'semregra');
+    vg.modo = vg.semRegra ? 'mapa' : m;
+    vg.foco = m; vg.status = ''; vg.grupo = '';
+    document.querySelectorAll('.vg-q').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-foco') === m); });
+    var titulos = { caixa: '📥 Itens esperando na Caixa de entrada', mapa: '🗂 Todas as atividades', regras: '📘 Todas as regras', semregra: '⚠ Atividades sem regra ligada' };
+    el('vgFocoTxt').textContent = titulos[m];
+    el('vgTudo').hidden = (m === 'mapa');
     montarFiltros(); desenharVisao();
   }
-  el('vgModoMapa').addEventListener('click', function () { modoVisao('mapa'); });
-  el('vgModoReg').addEventListener('click', function () { modoVisao('regras'); });
+  document.querySelectorAll('.vg-q').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-foco');
+      el('vgBusca').value = '';
+      modoVisao(vg.foco === f && f !== 'mapa' ? 'mapa' : f);
+      el('vgFoco').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  el('vgTudo').addEventListener('click', function () { el('vgBusca').value = ''; modoVisao('mapa'); });
   el('vgBusca').addEventListener('input', function () { desenharVisao(); });
   el('vgGrupo').addEventListener('change', function () { vg.grupo = el('vgGrupo').value; desenharVisao(); });
 
   function montarFiltros() {
     if (!vg.dados) return;
+    var caixaModo = vg.modo === 'caixa';
+    el('vgStatus').hidden = caixaModo; el('vgGrupo').hidden = caixaModo;
+    if (caixaModo) return;
     var mapaModo = vg.modo === 'mapa';
-    var itens = mapaModo ? vg.dados.mapa : vg.dados.regras;
+    var itens = mapaModo ? vg.dados.mapa.filter(function (m) { return !vg.semRegra || !codigosDe(m.regra).length; }) : vg.dados.regras;
     var lista = mapaModo ? vg.dados.statusMapa : vg.dados.statusRegistro;
     var box = el('vgStatus'); box.textContent = '';
     [''].concat(lista).forEach(function (s) {
@@ -1166,8 +1189,19 @@
     var q = el('vgBusca').value.trim().toLowerCase();
     var box = el('vgLista'); box.textContent = '';
     var itens;
+    if (vg.modo === 'caixa') {
+      itens = (vg.dados.caixa || []).filter(function (i) {
+        return !q || [i.texto, i.quem, i.tipo, i.assunto, i.data].join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+      itens.forEach(function (i) { box.appendChild(cartaoCaixa(i)); });
+      el('vgConta').textContent = itens.length + ' de ' + (vg.dados.caixa || []).length + ' itens na Caixa de entrada' +
+        (conduz() ? ' · organize em "Reunião da semana"' : '');
+      if (!itens.length) box.appendChild(novo('div', 'card sub', (vg.dados.caixa || []).length ? 'Nada encontrado com essa busca.' : 'A Caixa de entrada está em dia: nada esperando.'));
+      return;
+    }
     if (vg.modo === 'mapa') {
       itens = vg.dados.mapa.filter(function (m) {
+        if (vg.semRegra && codigosDe(m.regra).length) return false;
         if (vg.status && m.status !== vg.status) return false;
         if (vg.grupo && m.area !== vg.grupo) return false;
         if (!q) return true;
@@ -1176,7 +1210,9 @@
         return txt.toLowerCase().indexOf(q) !== -1;
       });
       itens.forEach(function (m) { box.appendChild(cartaoAtividade(m)); });
-      el('vgConta').textContent = itens.length + ' de ' + vg.dados.mapa.length + ' atividades';
+      el('vgConta').textContent = vg.semRegra
+        ? itens.length + ' atividades sem regra · ligue uma regra em "Editar no Mapa"'
+        : itens.length + ' de ' + vg.dados.mapa.length + ' atividades';
     } else {
       itens = vg.dados.regras.filter(function (r) {
         if (vg.status && r.status !== vg.status) return false;
@@ -1190,6 +1226,18 @@
       el('vgConta').textContent = itens.length + ' de ' + vg.dados.regras.length + ' regras';
     }
     if (!itens.length) box.appendChild(novo('div', 'card sub', 'Nada encontrado com esses filtros.'));
+  }
+
+  function cartaoCaixa(i) {
+    var c = novo('div', 'card vg-card vg-cx' + (i.pauta ? ' pauta' : ''));
+    var topo = novo('div', 'vg-tags');
+    if (i.pauta) topo.appendChild(novo('span', 'vg-tag cod', '📅 Pauta da reunião'));
+    if (i.tipo) topo.appendChild(novo('span', 'vg-tag', i.tipo));
+    if (i.assunto) topo.appendChild(novo('span', 'vg-tag', i.assunto));
+    c.appendChild(topo);
+    c.appendChild(novo('div', 'vg-texto', i.texto));
+    c.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
+    return c;
   }
 
   function campoVg(box, rotulo, valor) {
