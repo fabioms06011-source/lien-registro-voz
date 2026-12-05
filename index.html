@@ -50,6 +50,34 @@
   .feito { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #14532d; font-size: 36px; font-weight: 800; line-height: 64px; margin: 4px auto 8px; }
   .enviado { background: #f9fafb; border-radius: 10px; padding: 12px; text-align: left; font-size: 15px; }
   .centro-chips { justify-content: center; }
+  body.comabas main { padding-bottom: 90px; }
+  .abas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; border-top: 1px solid #e5e7eb; box-shadow: 0 -2px 10px rgba(0,0,0,.06); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  .abas button { flex: 1; background: none; border-radius: 0; color: #6b7280; font-size: 12.5px; padding: 8px 4px 10px; }
+  .abas button span { display: block; font-size: 22px; }
+  .abas button.ativa { color: #14532d; box-shadow: inset 0 3px 0 #14532d; }
+  .chave { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: #1c2430; cursor: pointer; text-align: left; }
+  .chave input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chave .trilho { flex: 0 0 46px; height: 26px; border-radius: 999px; background: #d1d5db; position: relative; transition: background .2s; }
+  .chave .trilho::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .chave input:checked + .trilho { background: #b45309; }
+  .chave input:checked + .trilho::after { left: 23px; }
+  .pautabtn { background: #fef3c7; color: #92400e; font-size: 14px; padding: 11px; margin-bottom: 10px; }
+  .pautachip { background: #fef3c7; color: #92400e; }
+  .pautaitem { border-left: 4px solid #f59e0b; padding: 4px 0 4px 10px; margin-bottom: 10px; text-align: left; }
+  .pautaitem small { display: block; color: #6b7280; font-size: 12px; }
+  .comvoz { display: flex; gap: 8px; align-items: stretch; }
+  .comvoz textarea { flex: 1; min-height: 60px; }
+  .micmini { flex: 0 0 52px; width: 52px; padding: 0; background: #1d4ed8; color: #fff; font-size: 22px; }
+  .micmini.ouvindo { background: #b91c1c; }
+  .marcar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .marcar button { width: auto; flex: 0 0 auto; background: #f3f4f6; color: #1c2430; font-size: 14px; padding: 9px 13px; border: 2px solid transparent; }
+  .marcar button.on { background: #dcfce7; border-color: #14532d; color: #14532d; }
+  .lista { margin-top: 10px; }
+  .lista button { display: block; text-align: left; background: #f9fafb; color: inherit; font-weight: 500; font-size: 14.5px; padding: 11px 12px; margin-bottom: 8px; border: 1px solid #eef0f3; }
+  .lista button small { display: block; color: #6b7280; font-size: 12.5px; font-weight: 400; margin-top: 3px; }
+  .lista button.sel { border-color: #14532d; background: #f0fdf4; }
+  .conta { font-size: 13px; color: #6b7280; font-weight: 500; }
+  .editando { background: #fffbeb; }
   .mais { background: none; color: #1d4ed8; font-weight: 600; font-size: 14px; padding: 10px; }
   .linha { display: flex; gap: 10px; margin-top: 14px; }
   .voltar { all: unset; cursor: pointer; color: #1d4ed8; font-size: 14px; margin-bottom: 10px; display: inline-block; }
@@ -132,6 +160,7 @@
       <button type="button" class="micbig" id="btnMic" hidden><span class="icone">🎤</span></button>
       <div class="miclabel" id="micTexto">Toque para falar</div>
       <textarea id="fala" placeholder="O que você falar aparece aqui. Também dá para digitar."></textarea>
+      <label class="chave"><input type="checkbox" id="chkReuniao"><span class="trilho"></span><span>📅 Levar para a reunião semanal</span></label>
       <div class="linha">
         <button type="button" class="secundario limpar" id="btnLimpar">🗑 Limpar</button>
         <button type="button" class="primario" id="btnInterpretar">Enviar ✓</button>
@@ -142,12 +171,14 @@
       <h2>Enviado!</h2>
       <p class="sub">Ficou guardado na Caixa de entrada e vai ser visto na reunião da semana.</p>
       <div class="enviado" id="envTexto"></div>
-      <div class="chips centro-chips"><span class="chip" id="envTipo"></span><span class="chip" id="envAssunto"></span></div>
+      <div class="chips centro-chips"><span class="chip" id="envTipo"></span><span class="chip" id="envAssunto"></span><span class="chip pautachip" id="envReuniao" hidden>📅 Pauta da reunião</span></div>
       <div class="linha">
         <button type="button" class="secundario limpar" id="btnDesfazer">↩ Desfazer</button>
         <button type="button" class="primario" id="btnOutro">🎤 Registrar outro</button>
       </div>
     </div>
+    <button type="button" class="pautabtn" id="btnPauta" hidden></button>
+    <div class="card" id="listaPauta" hidden></div>
     <button type="button" class="mais" data-voltar>Reunião da semana e visão geral ›</button>
     <div class="card" id="reg2" hidden>
       <h2>Confira antes de gravar</h2>
@@ -167,6 +198,62 @@
         <button type="button" class="secundario" id="btnRefazer">Refazer</button>
         <button type="button" class="primario" id="btnGravar">Gravar</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Mapa das atividades (preenchimento manual) -->
+  <section id="telaMapa" hidden>
+    <div class="card" id="mapaForm">
+      <h2 id="mapaTitulo">Nova atividade</h2>
+      <p class="sub" id="mapaSub">Preencha e toque em Salvar. Para mudar uma que já existe, toque nela na lista abaixo.</p>
+      <label for="mAtividade">Atividade</label>
+      <div class="comvoz"><textarea id="mAtividade" rows="2" placeholder="Ex.: Conferir boletos da frota toda segunda"></textarea><button type="button" class="micmini" data-ditar="mAtividade">🎤</button></div>
+      <label for="mArea">Área</label>
+      <select id="mArea"></select>
+      <label>Quem faz <span class="ajuda">— pode marcar mais de um</span></label>
+      <div class="marcar" id="mQuem"></div>
+      <label for="mOnde">Onde fica o registro</label>
+      <select id="mOnde"></select>
+      <label for="mStatus">Como está</label>
+      <select id="mStatus"></select>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="mLimpar">🗑 Limpar</button>
+        <button type="button" class="primario" id="mSalvar">Salvar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Atividades <span class="conta" id="mConta"></span></h2>
+      <input type="search" id="mBusca" placeholder="🔎 Procurar atividade…">
+      <div class="lista" id="mLista"></div>
+    </div>
+  </section>
+
+  <!-- Registro (regras) -->
+  <section id="telaRegras" hidden>
+    <div class="card" id="regraForm">
+      <h2 id="rTitulo">Nova regra</h2>
+      <p class="sub" id="rSub">Fale a regra e o que combina; escolha o resto. Código e data entram sozinhos.</p>
+      <label for="rRegra">Regra</label>
+      <div class="comvoz"><textarea id="rRegra" rows="2" placeholder="Toque no 🎤 e fale a regra"></textarea><button type="button" class="micmini" data-ditar="rRegra">🎤</button></div>
+      <label for="rCombina">O que combina</label>
+      <div class="comvoz"><textarea id="rCombina" rows="3" placeholder="Toque no 🎤 e fale o que fica combinado"></textarea><button type="button" class="micmini" data-ditar="rCombina">🎤</button></div>
+      <label for="rCategoria">Categoria</label>
+      <select id="rCategoria"></select>
+      <label for="rQuem">Quem constrói</label>
+      <select id="rQuem"></select>
+      <label for="rOnde">Onde fica</label>
+      <select id="rOnde"></select>
+      <label for="rStatus">Status</label>
+      <select id="rStatus"></select>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="rLimpar">🗑 Limpar</button>
+        <button type="button" class="primario" id="rSalvar">Salvar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Regras <span class="conta" id="rConta"></span></h2>
+      <input type="search" id="rBusca" placeholder="🔎 Procurar regra…">
+      <div class="lista" id="rLista"></div>
     </div>
   </section>
 
@@ -223,11 +310,17 @@
     </div>
   </section>
 </main>
+<nav class="abas" id="abas" hidden>
+  <button type="button" data-aba="telaRegistrar"><span>🎤</span>Caixa</button>
+  <button type="button" data-aba="telaMapa"><span>🗂️</span>Mapa</button>
+  <button type="button" data-aba="telaRegras"><span>📘</span>Registro</button>
+</nav>
 
 <script>
   var el = function (id) { return document.getElementById(id); };
   var CHAVE_QUEM = 'lien.registroVoz.quem';
-  var TELAS = ['telaNome', 'telaMenu', 'telaRegistrar', 'telaReuniao', 'telaVisao'];
+  var TELAS = ['telaNome', 'telaMenu', 'telaRegistrar', 'telaReuniao', 'telaVisao', 'telaMapa', 'telaRegras'];
+  var COM_ABAS = ['telaRegistrar', 'telaMapa', 'telaRegras'];
   var NOMES_DESTINO = {
     mapa: 'Mapa das atividades', registro: 'Registro (regra)', cargo: 'Por cargo',
     resolvida: 'Resolvida na hora', descartada: 'Descartada'
@@ -311,6 +404,10 @@
   function mostrar(tela) {
     TELAS.forEach(function (t) { el(t).hidden = (t !== tela); });
     el('eu').hidden = !est.quem || tela === 'telaNome';
+    var abas = !!est.quem && conduz() && COM_ABAS.indexOf(tela) !== -1;
+    el('abas').hidden = !abas;
+    document.body.classList.toggle('comabas', abas);
+    document.querySelectorAll('.abas button').forEach(function (b) { b.classList.toggle('ativa', b.getAttribute('data-aba') === tela); });
     if (tela === 'telaRegistrar') trilha(['1'], []);
     else if (tela === 'telaReuniao') trilha(['3'], ['1', '2']);
     else if (tela === 'telaVisao') trilha([], ['1', '2', '3', '4']);
@@ -341,6 +438,233 @@
     });
     var nome = lembrado();
     if (nome && cfg.pessoas.indexOf(nome) !== -1) entrar(nome); else mostrar('telaNome');
+    mostrarPauta(cfg.pauta || []);
+  });
+
+  /* ---------- pauta da reunião semanal ---------- */
+  function mostrarPauta(itens) {
+    est.pauta = itens;
+    var n = itens.length;
+    el('btnPauta').hidden = !n;
+    el('btnPauta').textContent = '📅 ' + n + (n === 1 ? ' item' : ' itens') + ' na pauta da próxima reunião ' + (el('listaPauta').hidden ? '▾' : '▴');
+    if (!n) el('listaPauta').hidden = true;
+    el('listaPauta').textContent = '';
+    itens.forEach(function (i) {
+      var d = document.createElement('div'); d.className = 'pautaitem';
+      d.textContent = i.texto;
+      var s = document.createElement('small'); s.textContent = i.data + ' · ' + i.quem; d.appendChild(s);
+      el('listaPauta').appendChild(d);
+    });
+  }
+  el('btnPauta').addEventListener('click', function () {
+    el('listaPauta').hidden = !el('listaPauta').hidden; mostrarPauta(est.pauta || []);
+  });
+  function recarregarPauta() { chamar('pauta', [], function (itens) { mostrarPauta(itens.map(function (i) { return { data: i.data, quem: i.quem, texto: i.texto }; })); }, null, '', function () {}); }
+
+  /* Chave "Levar para a reunião": liga sozinha se a pessoa falar de reunião/pauta (até ela mexer na chave). */
+  var reuniaoManual = false;
+  el('chkReuniao').addEventListener('change', function () { reuniaoManual = true; });
+  function detectarReuniao() {
+    if (reuniaoManual) return;
+    var t = el('fala').value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    el('chkReuniao').checked = /reuni[a-z]*|pauta/.test(t);
+  }
+  el('fala').addEventListener('input', detectarReuniao);
+
+  /* ---------- barra de páginas ---------- */
+  document.querySelectorAll('.abas button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      pararMic(); pararDitado(); avisar('');
+      var t = b.getAttribute('data-aba');
+      if (t === 'telaRegistrar') irRegistrar();
+      else if (t === 'telaMapa') abrirMapa();
+      else abrirRegras();
+    });
+  });
+
+  /* ---------- ditado para campos (Mapa e Registro) ---------- */
+  var ditando = null;
+  function pararDitado() { if (ditando) { try { ditando.rec.stop(); } catch (e) {} } }
+  document.querySelectorAll('[data-ditar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!Rec) { avisar(IPHONE ? 'Este navegador não tem reconhecimento de voz. No iPhone, use o Safari.' : 'Este navegador não tem reconhecimento de voz. No Android, use o Google Chrome.'); return; }
+      if (ditando && ditando.botao === b) { pararDitado(); return; }
+      pararDitado(); pararMic(); avisar('');
+      var alvo = el(b.getAttribute('data-ditar')), base0 = alvo.value.trim();
+      var r = new Rec(); r.lang = 'pt-BR'; r.continuous = !/Android/.test(navigator.userAgent); r.interimResults = true;
+      r.onresult = function (ev) {
+        var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        alvo.value = (base0 + ' ' + t).trim();
+      };
+      r.onerror = function (ev) { var m = ERROS_MIC.hasOwnProperty(ev.error) ? ERROS_MIC[ev.error] : 'O microfone deu erro (' + ev.error + ').'; if (m) avisar(m); };
+      r.onend = function () { b.classList.remove('ouvindo'); b.textContent = '🎤'; if (ditando && ditando.rec === r) ditando = null; };
+      try { r.start(); ditando = { rec: r, botao: b }; b.classList.add('ouvindo'); b.textContent = '■'; }
+      catch (e) { avisar('Não consegui ligar o microfone. Recarregue a página e tente de novo.'); }
+    });
+  });
+
+  /* ---------- Mapa das atividades ---------- */
+  var mapa = { dados: null, edit: null, quem: [] };
+  function abrirMapa() {
+    mostrar('telaMapa');
+    el('mLista').textContent = 'Carregando…';
+    chamar('dadosMapa', [], function (d) {
+      mapa.dados = d;
+      preencher(el('mArea'), d.areas, null, 'Escolha a área…');
+      preencher(el('mOnde'), d.onde, null, 'Escolha…');
+      preencher(el('mStatus'), d.status, null, 'Escolha…');
+      limparMapa(); listarMapa();
+    });
+  }
+  function desenharQuem() {
+    el('mQuem').textContent = '';
+    mapa.dados.quem.forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+      if (mapa.quem.indexOf(n) !== -1) b.className = 'on';
+      b.addEventListener('click', function () {
+        var i = mapa.quem.indexOf(n);
+        if (i === -1) mapa.quem.push(n); else mapa.quem.splice(i, 1);
+        desenharQuem();
+      });
+      el('mQuem').appendChild(b);
+    });
+  }
+  function juntarNomes(l) { return l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
+  function separarNomes(s) {
+    var nomes = mapa.dados.quem, achados = [];
+    var t = ' ' + String(s || '').toLowerCase() + ' ';
+    nomes.forEach(function (n) { if (t.indexOf(n.toLowerCase()) !== -1) achados.push(n); });
+    return achados;
+  }
+  function limparMapa() {
+    pararDitado();
+    mapa.edit = null; mapa.quem = [];
+    el('mAtividade').value = ''; el('mArea').value = ''; el('mOnde').value = ''; el('mStatus').value = '';
+    el('mapaTitulo').textContent = 'Nova atividade';
+    el('mapaSub').textContent = 'Preencha e toque em Salvar. Para mudar uma que já existe, toque nela na lista abaixo.';
+    el('mapaForm').classList.remove('editando');
+    el('mLimpar').textContent = '🗑 Limpar';
+    desenharQuem(); listarMapa();
+  }
+  function editarMapa(it) {
+    mapa.edit = it; mapa.quem = separarNomes(it.quemFaz);
+    el('mAtividade').value = it.atividade;
+    garantirOpcao(el('mArea'), it.area); el('mArea').value = it.area;
+    garantirOpcao(el('mOnde'), it.onde); el('mOnde').value = it.onde;
+    garantirOpcao(el('mStatus'), it.status); el('mStatus').value = it.status;
+    el('mapaTitulo').textContent = 'Editando atividade';
+    el('mapaSub').textContent = 'Linha ' + it.linha + ' do Mapa. Hoje: "' + (it.quemFaz || 'sem nome') + '". Mude o que precisar e toque em Salvar.';
+    el('mapaForm').classList.add('editando');
+    el('mLimpar').textContent = '✕ Cancelar';
+    desenharQuem(); listarMapa();
+    window.scrollTo(0, 0);
+  }
+  function listarMapa() {
+    if (!mapa.dados) return;
+    var q = el('mBusca').value.trim().toLowerCase();
+    var itens = mapa.dados.itens.filter(function (i) { return !q || (i.atividade + ' ' + i.area + ' ' + i.quemFaz).toLowerCase().indexOf(q) !== -1; });
+    el('mConta').textContent = '(' + mapa.dados.itens.length + ')';
+    el('mLista').textContent = '';
+    itens.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (mapa.edit && mapa.edit.linha === it.linha) b.className = 'sel';
+      b.textContent = it.atividade;
+      var s = document.createElement('small'); s.textContent = [it.area, it.quemFaz, it.status].filter(Boolean).join(' · '); b.appendChild(s);
+      b.addEventListener('click', function () { editarMapa(it); });
+      el('mLista').appendChild(b);
+    });
+    if (!itens.length) el('mLista').textContent = 'Nada encontrado.';
+  }
+  el('mBusca').addEventListener('input', listarMapa);
+  el('mLimpar').addEventListener('click', function () { avisar(''); limparMapa(); });
+  el('mSalvar').addEventListener('click', function () {
+    pararDitado(); avisar('');
+    var p = { quem: est.quem, atividade: el('mAtividade').value.trim(), area: el('mArea').value, quemFaz: juntarNomes(mapa.quem),
+              onde: el('mOnde').value, status: el('mStatus').value };
+    if (!p.atividade) return avisar('Escreva ou fale a atividade.');
+    if (!p.area) return avisar('Escolha a área.');
+    if (!p.quemFaz) return avisar('Marque quem faz.');
+    if (!p.onde) return avisar('Escolha onde fica o registro.');
+    if (!p.status) return avisar('Escolha como está.');
+    if (mapa.edit) { p.linha = mapa.edit.linha; p.chave = mapa.edit.atividade; }
+    chamar('salvarAtividade', [p], function (r) {
+      chamar('dadosMapa', [], function (d) { mapa.dados = d; limparMapa(); avisar('✓ ' + r.mensagem, 'ok'); });
+    }, el('mSalvar'), 'Salvando…');
+  });
+
+  /* ---------- Registro (regras) ---------- */
+  var regras = { dados: null, edit: null };
+  function abrirRegras() {
+    mostrar('telaRegras');
+    el('rLista').textContent = 'Carregando…';
+    chamar('dadosRegistro', [], function (d) {
+      regras.dados = d;
+      preencher(el('rCategoria'), d.categorias, null, 'Escolha a categoria…');
+      preencher(el('rQuem'), d.quem, null, 'Escolha quem constrói…');
+      preencher(el('rOnde'), d.onde, null, 'Escolha…');
+      preencher(el('rStatus'), d.status, null, 'Escolha…');
+      limparRegra(); listarRegras();
+    });
+  }
+  function garantirOpcao(sel, valor) {
+    if (!valor) return;
+    if (![].some.call(sel.options, function (o) { return o.value === valor; })) {
+      var o = document.createElement('option'); o.value = valor; o.textContent = valor; sel.appendChild(o);
+    }
+  }
+  function limparRegra() {
+    pararDitado();
+    regras.edit = null;
+    ['rRegra', 'rCombina', 'rCategoria', 'rQuem', 'rOnde', 'rStatus'].forEach(function (id) { el(id).value = ''; });
+    el('rTitulo').textContent = 'Nova regra' + (regras.dados ? ' (' + regras.dados.proximo + ')' : '');
+    el('rSub').textContent = 'Fale a regra e o que combina; escolha o resto. Código e data entram sozinhos.';
+    el('regraForm').classList.remove('editando');
+    el('rLimpar').textContent = '🗑 Limpar';
+    listarRegras();
+  }
+  function editarRegra(it) {
+    regras.edit = it;
+    el('rRegra').value = it.regra; el('rCombina').value = it.combina;
+    [['rCategoria', it.categoria], ['rQuem', it.quem], ['rOnde', it.onde], ['rStatus', it.status]].forEach(function (p) {
+      garantirOpcao(el(p[0]), p[1]); el(p[0]).value = p[1];
+    });
+    el('rTitulo').textContent = 'Editando ' + it.codigo;
+    el('rSub').textContent = 'Mude o que precisar e toque em Salvar. A data é atualizada sozinha.';
+    el('regraForm').classList.add('editando');
+    el('rLimpar').textContent = '✕ Cancelar';
+    listarRegras();
+    window.scrollTo(0, 0);
+  }
+  function listarRegras() {
+    if (!regras.dados) return;
+    var q = el('rBusca').value.trim().toLowerCase();
+    var itens = regras.dados.itens.filter(function (i) { return !q || (i.codigo + ' ' + i.regra + ' ' + i.combina).toLowerCase().indexOf(q) !== -1; });
+    el('rConta').textContent = '(' + regras.dados.itens.length + ')';
+    el('rLista').textContent = '';
+    itens.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (regras.edit && regras.edit.linha === it.linha) b.className = 'sel';
+      b.textContent = it.codigo + ' — ' + it.regra;
+      var s = document.createElement('small'); s.textContent = [it.categoria, it.quem, it.status].filter(Boolean).join(' · '); b.appendChild(s);
+      b.addEventListener('click', function () { editarRegra(it); });
+      el('rLista').appendChild(b);
+    });
+    if (!itens.length) el('rLista').textContent = 'Nada encontrado.';
+  }
+  el('rBusca').addEventListener('input', listarRegras);
+  el('rLimpar').addEventListener('click', function () { avisar(''); limparRegra(); });
+  el('rSalvar').addEventListener('click', function () {
+    pararDitado(); avisar('');
+    var p = { quem: est.quem, regra: el('rRegra').value.trim(), combina: el('rCombina').value.trim(), categoria: el('rCategoria').value,
+              quemConstroi: el('rQuem').value, onde: el('rOnde').value, status: el('rStatus').value };
+    if (!p.regra) return avisar('Fale ou escreva a regra.');
+    if (!p.categoria) return avisar('Escolha a categoria.');
+    if (!p.onde) return avisar('Escolha onde fica.');
+    if (!p.status) return avisar('Escolha o status.');
+    if (regras.edit) { p.linha = regras.edit.linha; p.codigo = regras.edit.codigo; }
+    chamar('salvarRegra', [p], function (r) {
+      chamar('dadosRegistro', [], function (d) { regras.dados = d; limparRegra(); avisar('✓ ' + r.mensagem, 'ok'); });
+    }, el('rSalvar'), 'Salvando…');
   });
 
   function entrar(nome) {
@@ -417,6 +741,7 @@
       for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
       if (t.trim()) ouviu = true;
       el('fala').value = (base + ' ' + t).trim();
+      detectarReuniao();
     };
     rec.onerror = function (ev) {
       errou = true;
@@ -454,6 +779,7 @@
   });
   function novoRegistro() {
     el('fala').value = ''; base = '';
+    el('chkReuniao').checked = false; reuniaoManual = false;
     el('reg1').hidden = false; el('reg2').hidden = true; el('reg3').hidden = true;
     el('pergunta').textContent = est.quem ? 'O que aconteceu, ' + est.quem + '?' : 'O que aconteceu?';
     if (rec) micParado();
@@ -465,11 +791,13 @@
     pararMic(); avisar('');
     var texto = el('fala').value.trim();
     if (!texto) { avisar('Toque no microfone e fale (ou digite) antes de enviar.'); return; }
-    chamar('enviar', [texto, est.quem], function (r) {
+    chamar('enviar', [texto, est.quem, el('chkReuniao').checked], function (r) {
       ultimo = r;
       el('envTexto').textContent = r.texto;
       el('envTipo').textContent = r.tipo;
       el('envAssunto').textContent = r.assunto;
+      el('envReuniao').hidden = !r.reuniao;
+      recarregarPauta();
       el('reg1').hidden = true; el('reg3').hidden = false;
       window.scrollTo(0, 0);
     }, el('btnInterpretar'), 'Enviando…');
@@ -482,6 +810,8 @@
       ultimo = null;
       novoRegistro();
       el('fala').value = r.texto; base = r.texto; micParado();
+      if (r.reuniao) { el('chkReuniao').checked = true; reuniaoManual = true; }
+      recarregarPauta();
       avisar('Desfeito. O texto voltou para a caixa: corrija e envie de novo, ou toque em Limpar.', 'ok');
     }, el('btnDesfazer'), 'Desfazendo…');
   });
@@ -523,7 +853,7 @@
     var it = est.pendentes[est.idx];
     el('reuItem').hidden = false; el('reuVazia').hidden = true;
     el('progresso').textContent = 'Item ' + (est.idx + 1) + ' de ' + est.pendentes.length + ' na Caixa de entrada';
-    el('itemMeta').textContent = [it.data, it.quem, it.tipo, it.assunto].filter(Boolean).join(' · ');
+    el('itemMeta').textContent = (it.pauta ? '📅 PAUTA DA REUNIÃO · ' : '') + [it.data, it.quem, it.tipo, it.assunto].filter(Boolean).join(' · ');
     el('itemTexto').textContent = it.texto;
     el('sugestao').textContent = '⏳ Analisando o item e preparando as linhas…';
     desenharDestinos();
