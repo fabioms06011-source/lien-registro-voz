@@ -4,6 +4,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2d2d2d">
 <title>Registro por voz · LIEN</title>
 <script>window.LIEN_API_URL = 'https://script.google.com/macros/s/AKfycbyacWsxYj2LdYYNy1-YWa6Hyzaas0MD3eNFy1zSnxuQt-yT6gWwDFuiEu725-gPgvKQ8g/exec';</script>
 <style>
@@ -110,13 +111,62 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .chip { background: #f3f4f6; border-radius: 999px; padding: 5px 10px; font-size: 13px; }
   .chip b { margin-left: 4px; }
+
+  /* ---------- Identidade LIEN (cores do site oficial: laranja #FC4513, grafite #2D2D2D / #56565A) ---------- */
+  body { background: #f4f4f5; color: #2d2d2d; }
+  .topo { background: #2d2d2d; color: #fff; margin: -12px -14px 14px; padding: 14px 16px 13px; border-radius: 0 0 18px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .marca { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+  .marca svg { height: 26px; width: auto; display: block; }
+  .marca .sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.3); }
+  .marca small { color: #c9c9cc; font-size: 11.5px; }
+  .eu { color: #fff; }
+  .eu button { color: #ffb49b; }
+  .primario { background: #fc4513; color: #fff; box-shadow: 0 3px 10px rgba(252,69,19,.28); }
+  .primario:active { background: #d9380b; }
+  .mic, .micmini { background: #fc4513; }
+  .mic.ouvindo, .micmini.ouvindo { background: #2d2d2d; }
+  .micbig { background: #fc4513; box-shadow: 0 6px 20px rgba(252,69,19,.4); }
+  .micbig.ouvindo { background: #2d2d2d; box-shadow: 0 0 0 10px rgba(252,69,19,.25); animation: pulsoLien 1.2s infinite; }
+  @keyframes pulsoLien { 50% { box-shadow: 0 0 0 18px rgba(252,69,19,.1); } }
+  .miclabel { color: #d9380b; }
+  .miclabel.ouvindo { color: #2d2d2d; }
+  .abas button.ativa { color: #fc4513; box-shadow: inset 0 3px 0 #fc4513; }
+  .marcar button.on { background: #fff1ec; border-color: #fc4513; color: #b8310a; }
+  .lista button.sel { border-color: #fc4513; background: #fff6f2; }
+  .mais, .voltar { color: #d9380b; }
+  .passo.ativo { background: #2d2d2d; }
+  .passo.feito { background: #ffe1d6; color: #b8310a; }
+  .feito { background: #fff1ec; color: #fc4513; }
+  .grande { color: #fc4513; }
+  .destinos button.escolhido { border-color: #fc4513; background: #fff1ec; }
+  .para-onde { background: #fff6f2; color: #8a2a0a; }
+  .pautabtn, .pautachip, .opcao .selo { background: #ececee; color: #2d2d2d; }
+  .pautaitem, .item { border-left-color: #fc4513; }
+  .card { border-top: 3px solid transparent; }
+  #reg1 { border-top-color: #fc4513; }
+
+  /* Para onde vai: Caixa de entrada ou Reunião semanal */
+  .destino-titulo { text-align: left; font-size: 13px; font-weight: 700; color: #56565a; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
+  .destino { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dest { background: #f4f4f5; color: #2d2d2d; border: 2px solid transparent; text-align: left; padding: 11px 10px; font-weight: 400; line-height: 1.25; }
+  .dest .dico { font-size: 22px; display: block; margin-bottom: 3px; }
+  .dest b { display: block; font-size: 14.5px; }
+  .dest small { display: block; font-size: 12px; color: #6b6b70; margin-top: 2px; }
+  .dest.on { background: #fff1ec; border-color: #fc4513; }
+  .dest.on b { color: #b8310a; }
+  .dest.on::after { content: '✓ escolhido'; display: block; font-size: 11.5px; font-weight: 700; color: #fc4513; margin-top: 5px; }
+  #destDica { text-align: left; color: #b8310a; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
   <div class="topo">
-    <div class="marca">Registro por voz<small>LIEN · Ferramenta de Gestão</small></div>
+    <div class="marca">
+      <svg viewBox="0 0 21000 7252" role="img" aria-label="LIEN"><polygon fill="#fff" points="536,0 0,0 0,7252 4797,7252 4797,6755 536,6755"/><rect fill="#fff" x="6287" width="536" height="7252"/><rect fill="#FC4513" x="8319" y="6755" width="5158" height="497"/><rect fill="#FC4513" x="8319" width="5158" height="497"/><rect fill="#FC4513" x="8319" y="3347" width="5158" height="497"/><polygon fill="#fff" points="20481,0 20481,6428 15475,0 14967,0 14967,7252 15486,7252 15486,807 20481,7252 21000,7252 21000,0"/></svg>
+      <span class="sep"></span>
+      <div>Registro por voz<small>Ferramenta de Gestão</small></div>
+    </div>
     <div class="eu" id="eu" hidden>👤 <span id="euNome"></span><br><button type="button" id="btnTrocar">trocar</button></div>
   </div>
 
@@ -160,7 +210,13 @@
       <button type="button" class="micbig" id="btnMic" hidden><span class="icone">🎤</span></button>
       <div class="miclabel" id="micTexto">Toque para falar</div>
       <textarea id="fala" placeholder="O que você falar aparece aqui. Também dá para digitar."></textarea>
-      <label class="chave"><input type="checkbox" id="chkReuniao"><span class="trilho"></span><span>📅 Levar para a reunião semanal</span></label>
+      <div class="destino-titulo">Para onde vai?</div>
+      <div class="destino">
+        <button type="button" class="dest on" id="destCaixa" aria-pressed="true"><span class="dico">📥</span><b>Caixa de entrada</b><small>Fica guardado e é organizado depois</small></button>
+        <button type="button" class="dest" id="destReuniao" aria-pressed="false"><span class="dico">📅</span><b>Reunião semanal</b><small>Entra na pauta da próxima reunião</small></button>
+      </div>
+      <input type="checkbox" id="chkReuniao" hidden>
+      <p class="dica" id="destDica" hidden>Marquei <b>Reunião semanal</b> porque você falou em reunião ou pauta. Se não for, toque em Caixa de entrada.</p>
       <div class="linha">
         <button type="button" class="secundario limpar" id="btnLimpar">🗑 Limpar</button>
         <button type="button" class="primario" id="btnInterpretar">Enviar ✓</button>
@@ -168,8 +224,8 @@
     </div>
     <div class="card centro" id="reg3" hidden>
       <div class="feito">✓</div>
-      <h2>Enviado!</h2>
-      <p class="sub">Ficou guardado na Caixa de entrada e vai ser visto na reunião da semana.</p>
+      <h2 id="envTitulo">Enviado!</h2>
+      <p class="sub" id="envSub">Ficou guardado na Caixa de entrada e vai ser visto na reunião da semana.</p>
       <div class="enviado" id="envTexto"></div>
       <div class="chips centro-chips"><span class="chip" id="envTipo"></span><span class="chip" id="envAssunto"></span><span class="chip pautachip" id="envReuniao" hidden>📅 Pauta da reunião</span></div>
       <div class="linha">
@@ -463,11 +519,21 @@
 
   /* Chave "Levar para a reunião": liga sozinha se a pessoa falar de reunião/pauta (até ela mexer na chave). */
   var reuniaoManual = false;
-  el('chkReuniao').addEventListener('change', function () { reuniaoManual = true; });
+  el('chkReuniao').addEventListener('change', function () { reuniaoManual = true; pintarDestino(); });
+  function pintarDestino(auto) {
+    var r = el('chkReuniao').checked;
+    el('destCaixa').classList.toggle('on', !r); el('destCaixa').setAttribute('aria-pressed', String(!r));
+    el('destReuniao').classList.toggle('on', r); el('destReuniao').setAttribute('aria-pressed', String(r));
+    el('destDica').hidden = !(auto && r);
+    if (!el('btnInterpretar').disabled) el('btnInterpretar').textContent = r ? 'Enviar para a reunião ✓' : 'Enviar para a Caixa ✓';
+  }
+  el('destCaixa').addEventListener('click', function () { el('chkReuniao').checked = false; reuniaoManual = true; pintarDestino(); });
+  el('destReuniao').addEventListener('click', function () { el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); });
   function detectarReuniao() {
     if (reuniaoManual) return;
     var t = el('fala').value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     el('chkReuniao').checked = /reuni[a-z]*|pauta/.test(t);
+    pintarDestino(true);
   }
   el('fala').addEventListener('input', detectarReuniao);
 
@@ -779,7 +845,7 @@
   });
   function novoRegistro() {
     el('fala').value = ''; base = '';
-    el('chkReuniao').checked = false; reuniaoManual = false;
+    el('chkReuniao').checked = false; reuniaoManual = false; pintarDestino();
     el('reg1').hidden = false; el('reg2').hidden = true; el('reg3').hidden = true;
     el('pergunta').textContent = est.quem ? 'O que aconteceu, ' + est.quem + '?' : 'O que aconteceu?';
     if (rec) micParado();
@@ -797,6 +863,10 @@
       el('envTipo').textContent = r.tipo;
       el('envAssunto').textContent = r.assunto;
       el('envReuniao').hidden = !r.reuniao;
+      el('envTitulo').textContent = r.reuniao ? 'Enviado para a reunião semanal!' : 'Enviado para a Caixa de entrada!';
+      el('envSub').textContent = r.reuniao
+        ? 'Entrou na pauta da próxima reunião semanal e aparece primeiro na lista da reunião.'
+        : 'Ficou guardado na Caixa de entrada e vai ser organizado na reunião da semana.';
       recarregarPauta();
       el('reg1').hidden = true; el('reg3').hidden = false;
       window.scrollTo(0, 0);
@@ -810,7 +880,7 @@
       ultimo = null;
       novoRegistro();
       el('fala').value = r.texto; base = r.texto; micParado();
-      if (r.reuniao) { el('chkReuniao').checked = true; reuniaoManual = true; }
+      if (r.reuniao) { el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); }
       recarregarPauta();
       avisar('Desfeito. O texto voltou para a caixa: corrija e envie de novo, ou toque em Limpar.', 'ok');
     }, el('btnDesfazer'), 'Desfazendo…');
