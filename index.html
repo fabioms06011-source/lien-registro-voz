@@ -36,7 +36,21 @@
   .secundario { background: #e5e7eb; color: #1c2430; }
   .mic { background: #1d4ed8; color: #fff; margin-bottom: 8px; }
   .mic.ouvindo { background: #b91c1c; }
-  .limpar { flex: 0 0 34%; }
+  .limpar { flex: 0 0 38%; }
+  .centro { text-align: center; }
+  .centro textarea { text-align: left; }
+  .micbig { width: 132px; height: 132px; border-radius: 50%; padding: 0; margin: 8px auto 6px; display: block; background: #1d4ed8; color: #fff; box-shadow: 0 6px 18px rgba(29,78,216,.35); }
+  .micbig .icone { font-size: 56px; line-height: 1; }
+  .micbig.ouvindo { background: #b91c1c; box-shadow: 0 0 0 10px rgba(185,28,28,.18); animation: pulso 1.2s infinite; }
+  @keyframes pulso { 50% { box-shadow: 0 0 0 18px rgba(185,28,28,.08); } }
+  .miclabel { font-weight: 700; font-size: 15px; margin-bottom: 12px; color: #1d4ed8; }
+  .miclabel.ouvindo { color: #b91c1c; }
+  .nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nomes button { background: #f3f4f6; color: #1c2430; font-size: 17px; padding: 16px 8px; }
+  .feito { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #14532d; font-size: 36px; font-weight: 800; line-height: 64px; margin: 4px auto 8px; }
+  .enviado { background: #f9fafb; border-radius: 10px; padding: 12px; text-align: left; font-size: 15px; }
+  .centro-chips { justify-content: center; }
+  .mais { background: none; color: #1d4ed8; font-weight: 600; font-size: 14px; padding: 10px; }
   .linha { display: flex; gap: 10px; margin-top: 14px; }
   .voltar { all: unset; cursor: pointer; color: #1d4ed8; font-size: 14px; margin-bottom: 10px; display: inline-block; }
   .dica { font-size: 12.5px; color: #6b7280; margin: 8px 0 0; }
@@ -78,31 +92,22 @@
     <div class="eu" id="eu" hidden>👤 <span id="euNome"></span><br><button type="button" id="btnTrocar">trocar</button></div>
   </div>
 
-  <nav class="trilha" aria-label="Caminho da informação">
-    <div class="passo" data-p="1"><b>1 · Falar</b>qualquer pessoa</div>
-    <div class="seta">›</div>
-    <div class="passo" data-p="2"><b>2 · Caixa de entrada</b>fica guardado</div>
-    <div class="seta">›</div>
-    <div class="passo" data-p="3"><b>3 · Reunião</b>triagem semanal</div>
-    <div class="seta">›</div>
-    <div class="passo" data-p="4"><b>4 · Destino</b>Mapa · Registro · Por cargo</div>
-  </nav>
-
   <div id="aviso" class="aviso" hidden></div>
 
   <!-- Quem é você -->
   <section id="telaNome" hidden>
     <div class="card">
-      <h2>Quem está usando?</h2>
-      <p class="sub">Escolha seu nome uma vez. Este aparelho lembra para as próximas vezes.</p>
-      <label for="selNome">Nome</label>
-      <select id="selNome"></select>
-      <div class="linha"><button type="button" class="primario" id="btnEntrar">Entrar</button></div>
+      <h2>Quem é você?</h2>
+      <p class="sub">Toque no seu nome. O celular lembra nas próximas vezes.</p>
+      <div class="nomes" id="nomesBotoes"></div>
+      <select id="selNome" hidden></select>
+      <button type="button" id="btnEntrar" hidden></button>
     </div>
   </section>
 
-  <!-- Início -->
+  <!-- Mais opções (reunião e visão geral) -->
   <section id="telaMenu" hidden>
+    <button type="button" class="voltar" id="btnVoltarFalar">← Voltar para registrar</button>
     <p class="sub" id="saudacao"></p>
     <button type="button" class="opcao" id="opRegistrar">
       <strong>🎤 Registrar algo que apareceu</strong>
@@ -121,18 +126,29 @@
 
   <!-- 1 e 2: Registrar -->
   <section id="telaRegistrar" hidden>
-    <button type="button" class="voltar" data-voltar>← Início</button>
-    <div class="card" id="reg1">
-      <h2>O que apareceu?</h2>
-      <p class="sub">Fale do jeito que contaria para uma colega. A ferramenta organiza e você confere antes de gravar.</p>
-      <button type="button" class="mic" id="btnMic" hidden>🎤 Tocar para falar</button>
-      <textarea id="fala" placeholder="Ex.: cliente perguntou quem cuida da renovação quando a Vanice está de férias e ninguém soube responder."></textarea>
-      <p class="dica">Também dá para usar o microfone do teclado do celular.</p>
+    <div class="card centro" id="reg1">
+      <h2 id="pergunta">O que aconteceu?</h2>
+      <p class="sub">Toque no microfone e conte como contaria para uma colega.</p>
+      <button type="button" class="micbig" id="btnMic" hidden><span class="icone">🎤</span></button>
+      <div class="miclabel" id="micTexto">Toque para falar</div>
+      <textarea id="fala" placeholder="O que você falar aparece aqui. Também dá para digitar."></textarea>
       <div class="linha">
         <button type="button" class="secundario limpar" id="btnLimpar">🗑 Limpar</button>
-        <button type="button" class="primario" id="btnInterpretar">Organizar</button>
+        <button type="button" class="primario" id="btnInterpretar">Enviar ✓</button>
       </div>
     </div>
+    <div class="card centro" id="reg3" hidden>
+      <div class="feito">✓</div>
+      <h2>Enviado!</h2>
+      <p class="sub">Ficou guardado na Caixa de entrada e vai ser visto na reunião da semana.</p>
+      <div class="enviado" id="envTexto"></div>
+      <div class="chips centro-chips"><span class="chip" id="envTipo"></span><span class="chip" id="envAssunto"></span></div>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="btnDesfazer">↩ Desfazer</button>
+        <button type="button" class="primario" id="btnOutro">🎤 Registrar outro</button>
+      </div>
+    </div>
+    <button type="button" class="mais" data-voltar>Reunião da semana e visão geral ›</button>
     <div class="card" id="reg2" hidden>
       <h2>Confira antes de gravar</h2>
       <p class="sub">Ajuste o que precisar. Vai virar uma linha na <b>Caixa de entrada</b> e será triado na reunião.</p>
@@ -317,6 +333,12 @@
     preencher(el('tipo'), cfg.tipos);
     preencher(el('assunto'), cfg.assuntos);
     preencher(el('destinoReg'), cfg.destinos);
+    el('nomesBotoes').textContent = '';
+    cfg.pessoas.forEach(function (p) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = p;
+      b.addEventListener('click', function () { avisar(''); entrar(p); });
+      el('nomesBotoes').appendChild(b);
+    });
     var nome = lembrado();
     if (nome && cfg.pessoas.indexOf(nome) !== -1) entrar(nome); else mostrar('telaNome');
   });
@@ -326,8 +348,9 @@
     lembrar(nome);
     el('euNome').textContent = nome;
     montarMenu();
-    mostrar('telaMenu');
+    irRegistrar();
   }
+  function irRegistrar() { avisar(''); novoRegistro(); mostrar('telaRegistrar'); }
   function montarMenu() {
     el('saudacao').textContent = 'Olá, ' + est.quem + '. O que você quer fazer?';
     var n = est.cfg.pendentes;
@@ -347,13 +370,12 @@
     if (!nome) { avisar('Escolha seu nome na lista.'); return; }
     avisar(''); entrar(nome);
   });
-  el('btnTrocar').addEventListener('click', function () {
-    avisar(''); el('selNome').value = est.quem; mostrar('telaNome');
-  });
+  el('btnTrocar').addEventListener('click', function () { avisar(''); pararMic(); mostrar('telaNome'); });
+  el('btnVoltarFalar').addEventListener('click', irRegistrar);
   document.querySelectorAll('[data-voltar]').forEach(function (b) {
     b.addEventListener('click', function () { avisar(''); pararMic(); atualizarContagem(); mostrar('telaMenu'); });
   });
-  el('opRegistrar').addEventListener('click', function () { avisar(''); novoRegistro(); mostrar('telaRegistrar'); });
+  el('opRegistrar').addEventListener('click', irRegistrar);
   el('opReuniao').addEventListener('click', function () { avisar(''); abrirReuniao(); });
   el('opVisao').addEventListener('click', function () { avisar(''); abrirVisao(); });
 
@@ -373,7 +395,14 @@
     'language-not-supported': 'O celular não reconhece português nesse navegador. Use o Chrome (Android) ou o Safari (iPhone).',
     'aborted': ''
   };
-  function micParado() { ouvindo = false; el('btnMic').classList.remove('ouvindo'); el('btnMic').textContent = '🎤 Tocar para falar'; }
+  function micParado() {
+    ouvindo = false; el('btnMic').classList.remove('ouvindo'); el('micTexto').classList.remove('ouvindo');
+    el('micTexto').textContent = el('fala').value.trim() ? 'Toque para falar mais' : 'Toque para falar';
+  }
+  function micOuvindo() {
+    ouvindo = true; el('btnMic').classList.add('ouvindo'); el('micTexto').classList.add('ouvindo');
+    el('micTexto').textContent = 'Ouvindo… toque para parar';
+  }
   if (!Rec) {
     el('btnMic').hidden = false;
     el('btnMic').addEventListener('click', function () {
@@ -399,13 +428,13 @@
       micParado();
       if (limpando) { limpando = false; return; }
       if (!ouviu && !errou) avisar('Não ouvi nada. Toque em "Tocar para falar" e fale logo em seguida.');
-      else if (ouviu) avisar('Pronto. Confira o texto e toque em Organizar (ou toque no microfone para falar mais).', 'ok');
+      else if (ouviu) avisar('');
     };
     el('btnMic').addEventListener('click', function () {
       if (ouvindo) { rec.stop(); return; }
       avisar(''); base = el('fala').value.trim(); ouviu = false; errou = false;
       try {
-        rec.start(); ouvindo = true; el('btnMic').classList.add('ouvindo'); el('btnMic').textContent = '■ Ouvindo… toque para parar';
+        rec.start(); micOuvindo();
       } catch (e) {
         avisar('Não consegui ligar o microfone (' + (e && e.message || e) + '). Recarregue a página e tente de novo.');
         micParado();
@@ -420,26 +449,43 @@
     if (ouvindo && rec) { limpando = true; try { rec.abort(); } catch (e) {} micParado(); }
     base = ''; ouviu = false; errou = false;
     el('fala').value = '';
-    avisar('Caixa limpa. Pode falar ou digitar de novo.', 'ok');
-    el('fala').focus();
+    avisar('');
+    micParado();
   });
-  function novoRegistro() { el('fala').value = ''; el('reg1').hidden = false; el('reg2').hidden = true; trilha(['1'], []); }
+  function novoRegistro() {
+    el('fala').value = ''; base = '';
+    el('reg1').hidden = false; el('reg2').hidden = true; el('reg3').hidden = true;
+    el('pergunta').textContent = est.quem ? 'O que aconteceu, ' + est.quem + '?' : 'O que aconteceu?';
+    if (rec) micParado();
+  }
 
+  /* Enviar: organiza e grava de uma vez; depois mostra o que foi gravado, com opção de desfazer. */
+  var ultimo = null;
   el('btnInterpretar').addEventListener('click', function () {
     pararMic(); avisar('');
     var texto = el('fala').value.trim();
-    if (!texto) { avisar('Fale ou digite o que apareceu.'); return; }
-    chamar('interpretar', [texto, est.quem], function (r) {
-      el('oQue').value = r.registro.o_que_apareceu;
-      el('tipo').value = r.registro.tipo;
-      el('assunto').value = r.registro.assunto;
-      el('destinoReg').value = r.registro.para_onde_vai;
-      el('obs').value = r.registro.observacao || '';
-      custo('custoReg', r.uso);
-      el('reg1').hidden = true; el('reg2').hidden = false;
-      trilha(['2'], ['1']);
-    }, el('btnInterpretar'), 'Organizando…');
+    if (!texto) { avisar('Toque no microfone e fale (ou digite) antes de enviar.'); return; }
+    chamar('enviar', [texto, est.quem], function (r) {
+      ultimo = r;
+      el('envTexto').textContent = r.texto;
+      el('envTipo').textContent = r.tipo;
+      el('envAssunto').textContent = r.assunto;
+      el('reg1').hidden = true; el('reg3').hidden = false;
+      window.scrollTo(0, 0);
+    }, el('btnInterpretar'), 'Enviando…');
   });
+  el('btnOutro').addEventListener('click', irRegistrar);
+  el('btnDesfazer').addEventListener('click', function () {
+    if (!ultimo) return;
+    var r = ultimo;
+    chamar('desfazer', [r.linha, r.texto, est.quem], function () {
+      ultimo = null;
+      novoRegistro();
+      el('fala').value = r.texto; base = r.texto; micParado();
+      avisar('Desfeito. O texto voltou para a caixa: corrija e envie de novo, ou toque em Limpar.', 'ok');
+    }, el('btnDesfazer'), 'Desfazendo…');
+  });
+
   el('btnRefazer').addEventListener('click', function () { avisar(''); el('reg2').hidden = true; el('reg1').hidden = false; trilha(['1'], []); });
   el('btnGravar').addEventListener('click', function () {
     avisar('');
