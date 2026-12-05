@@ -157,6 +157,25 @@
   .dest.on::after { content: '✓ escolhido'; display: block; font-size: 11.5px; font-weight: 700; color: #fc4513; margin-top: 5px; }
   #destDica { text-align: left; color: #b8310a; }
 
+  /* Laranja LIEN mais evidente (sem vermelho) */
+  .primario, .micbig, .mic, .micmini { background: linear-gradient(135deg, #ff8a1f 0%, #fc4513 100%); }
+  .primario:active { background: #f05a12; }
+  .micbig { box-shadow: 0 6px 20px rgba(255,122,26,.42); }
+  .miclabel, .mais, .voltar, .vg-editar, .vg-dica { color: #ea5a0c; }
+  .erro { background: #fff1e6; color: #9a3412; }
+  .vg-tag.cod { background: linear-gradient(135deg, #ff8a1f, #fc4513); }
+
+  /* Atalhos Reunião da semana e Visão geral */
+  .atalhos { display: grid; gap: 10px; margin-top: 4px; }
+  .atalho { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; color: #2d2d2d; border: 1px solid #ececee; border-left: 5px solid #fc4513; border-radius: 14px; padding: 14px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); font-weight: 400; }
+  .atalho .aic { flex: 0 0 46px; height: 46px; border-radius: 12px; background: #fff1ec; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .atalho .atx { flex: 1; min-width: 0; }
+  .atalho b { display: block; font-size: 16px; }
+  .atalho small { display: block; color: #6b6b70; font-size: 13px; margin-top: 2px; }
+  .atalho .seta2 { font-size: 26px; color: #fc4513; font-weight: 300; line-height: 1; }
+  .atalho .selo2 { background: #fc4513; color: #fff; font-weight: 800; font-size: 13px; min-width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 7px; }
+  .atalho:active { background: #fff6f2; }
+
   /* Visão geral */
   .vg-topo { border-top-color: #fc4513; }
   .vg-num { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 12px; }
@@ -273,7 +292,18 @@
     </div>
     <button type="button" class="pautabtn" id="btnPauta" hidden></button>
     <div class="card" id="listaPauta" hidden></div>
-    <button type="button" class="mais" data-voltar>Reunião da semana e visão geral ›</button>
+    <div class="atalhos">
+      <button type="button" class="atalho" id="atReuniao">
+        <span class="aic">📋</span>
+        <span class="atx"><b>Reunião da semana</b><small id="atReuniaoTxt">Organizar os itens da Caixa de entrada</small></span>
+        <span class="selo2" id="atSelo" hidden></span><span class="seta2">›</span>
+      </button>
+      <button type="button" class="atalho" id="atVisao">
+        <span class="aic">📊</span>
+        <span class="atx"><b>Visão geral</b><small>Atividades, regras e como cada uma está</small></span>
+        <span class="seta2">›</span>
+      </button>
+    </div>
     <div class="card" id="reg2" hidden>
       <h2>Confira antes de gravar</h2>
       <p class="sub">Ajuste o que precisar. Vai virar uma linha na <b>Caixa de entrada</b> e será triado na reunião.</p>
@@ -791,7 +821,7 @@
     montarMenu();
     irRegistrar();
   }
-  function irRegistrar() { avisar(''); novoRegistro(); mostrar('telaRegistrar'); }
+  function irRegistrar() { avisar(''); novoRegistro(); mostrar('telaRegistrar'); atualizarAtalhos(); }
   function montarMenu() {
     el('saudacao').textContent = 'Olá, ' + est.quem + '. O que você quer fazer?';
     var n = est.cfg.pendentes;
@@ -819,6 +849,20 @@
   el('opRegistrar').addEventListener('click', irRegistrar);
   el('opReuniao').addEventListener('click', function () { avisar(''); abrirReuniao(); });
   el('opVisao').addEventListener('click', function () { avisar(''); abrirVisao(); });
+  el('atVisao').addEventListener('click', function () { pararMic(); avisar(''); abrirVisao(); });
+  el('atReuniao').addEventListener('click', function () {
+    pararMic(); avisar('');
+    if (!conduz()) { avisar('A reunião da semana é conduzida por ' + est.cfg.conduzem.join(', ') + '. O que você enviar aparece lá.', 'ok'); return; }
+    abrirReuniao();
+  });
+  function atualizarAtalhos() {
+    var n = (est.cfg && est.cfg.pendentes) || 0;
+    el('atSelo').hidden = !n || !conduz();
+    el('atSelo').textContent = n;
+    el('atReuniaoTxt').textContent = conduz()
+      ? (n ? n + (n === 1 ? ' item esperando' : ' itens esperando') + ' na Caixa de entrada' : 'Organizar os itens da Caixa de entrada')
+      : 'Conduzida por ' + est.cfg.conduzem.join(', ');
+  }
 
   /* ---------- 1 e 2: registrar ---------- */
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, ouvindo = false, base = '', ouviu = false, errou = false;
