@@ -354,26 +354,57 @@
   el('opVisao').addEventListener('click', function () { avisar(''); abrirVisao(); });
 
   /* ---------- 1 e 2: registrar ---------- */
-  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, ouvindo = false, base = '';
-  if (Rec) {
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, ouvindo = false, base = '', ouviu = false, errou = false;
+  var IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var ERROS_MIC = {
+    'not-allowed': IPHONE
+      ? 'O microfone foi negado. No iPhone: Ajustes → Safari → Microfone → Permitir. Depois recarregue a página e toque de novo.'
+      : 'O microfone foi negado. Toque no cadeado ao lado do endereço → Permissões → Microfone → Permitir. Depois toque de novo.',
+    'service-not-allowed': IPHONE
+      ? 'O reconhecimento de voz do iPhone está desligado. Ative em Ajustes → Geral → Teclado → Ativar Ditado, e tente de novo.'
+      : 'O reconhecimento de voz do celular está desligado. Instale/atualize o app "Google" na Play Store e tente de novo.',
+    'audio-capture': 'Não consegui acessar o microfone. Feche outros apps que estejam usando o microfone e tente de novo.',
+    'network': 'O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo.',
+    'no-speech': 'Não ouvi nada. Toque de novo e fale logo em seguida, perto do celular.',
+    'language-not-supported': 'O celular não reconhece português nesse navegador. Use o Chrome (Android) ou o Safari (iPhone).',
+    'aborted': ''
+  };
+  function micParado() { ouvindo = false; el('btnMic').classList.remove('ouvindo'); el('btnMic').textContent = '🎤 Tocar para falar'; }
+  if (!Rec) {
     el('btnMic').hidden = false;
-    rec = new Rec(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true;
+    el('btnMic').addEventListener('click', function () {
+      avisar(IPHONE ? 'Este navegador não tem reconhecimento de voz. No iPhone, abra o link no Safari.'
+                    : 'Este navegador não tem reconhecimento de voz. No Android, abra o link no Google Chrome.');
+    });
+  } else {
+    el('btnMic').hidden = false;
+    rec = new Rec(); rec.lang = 'pt-BR'; rec.continuous = !/Android/.test(navigator.userAgent); rec.interimResults = true; rec.maxAlternatives = 1;
     rec.onresult = function (ev) {
       var t = '';
       for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      if (t.trim()) ouviu = true;
       el('fala').value = (base + ' ' + t).trim();
     };
     rec.onerror = function (ev) {
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-        avisar('O navegador bloqueou o microfone aqui. Use o microfone do teclado.');
-        el('btnMic').hidden = true;
-      }
+      errou = true;
+      var msg = ERROS_MIC.hasOwnProperty(ev.error) ? ERROS_MIC[ev.error] : 'O microfone deu erro (' + ev.error + '). Tente de novo.';
+      if (msg) avisar(msg);
+      micParado();
     };
-    rec.onend = function () { ouvindo = false; el('btnMic').classList.remove('ouvindo'); el('btnMic').textContent = '🎤 Tocar para falar'; };
+    rec.onend = function () {
+      micParado();
+      if (!ouviu && !errou) avisar('Não ouvi nada. Toque em "Tocar para falar" e fale logo em seguida.');
+      else if (ouviu) avisar('Pronto. Confira o texto e toque em Organizar (ou toque no microfone para falar mais).', 'ok');
+    };
     el('btnMic').addEventListener('click', function () {
       if (ouvindo) { rec.stop(); return; }
-      avisar(''); base = el('fala').value.trim();
-      try { rec.start(); ouvindo = true; el('btnMic').classList.add('ouvindo'); el('btnMic').textContent = '■ Parar'; } catch (e) {}
+      avisar(''); base = el('fala').value.trim(); ouviu = false; errou = false;
+      try {
+        rec.start(); ouvindo = true; el('btnMic').classList.add('ouvindo'); el('btnMic').textContent = '■ Ouvindo… toque para parar';
+      } catch (e) {
+        avisar('Não consegui ligar o microfone (' + (e && e.message || e) + '). Recarregue a página e tente de novo.');
+        micParado();
+      }
     });
   }
   function pararMic() { if (ouvindo && rec) rec.stop(); }
