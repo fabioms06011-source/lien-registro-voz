@@ -236,7 +236,7 @@
   .vg-acoes { display: grid; gap: 6px; margin-top: 8px; }
   .vg-acao { background: #fff; color: #2d2d2d; border: 1.5px solid #ffd8bf; text-align: left; font-size: 14px; font-weight: 600; padding: 10px 12px; }
   .vg-acao:active { background: #fff1e6; }
-  .vg-acao.pri { background: linear-gradient(135deg, #ff8a1f 0%, #f7631b 100%); color: #fff; border-color: transparent; }
+  .vg-acao.pri { background: #fff7f0; color: #c4520a; border-color: #f7a46b; font-weight: 700; }
   .vg-painel { margin-top: 8px; background: #fff; border: 1.5px solid #f7631b; border-radius: 12px; padding: 10px 12px; }
   .vg-ptit { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
   .vg-painel select, .vg-painel input, .vg-painel textarea { font-size: 15px; }
@@ -461,16 +461,18 @@
   .vg-card { border-left-width: 3px; }
   .rev-topo { border-left: 3px solid #f7a46b; }
   .dlg { border-top: 3px solid #f7631b; }
-  .nr-ajuda { background: #fafafa; border: 1px dashed #d6d6da; }
-  .nr-chip { border: 1px solid #e2e2e5; }
-  .nr-tit { color: #56565a; }
+  .falta { outline: 2px solid #d92d20 !important; outline-offset: 2px; border-radius: 10px; }
+  .falta-msg { color: #b42318; background: #fdecec; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 6px 10px; margin-top: 6px; }
+  .aviso-acao { display: block; width: 100%; margin-top: 8px; background: #fff; color: #166534; border: 1px solid #a7d8b5; font-size: 14px; font-weight: 700; padding: 9px; border-radius: 10px; }
+  .aviso.erro .aviso-acao { color: #b42318; border-color: #f3b4ae; }
+  .link-sutil { background: none; color: #c4520a; font-weight: 700; font-size: 14px; margin-top: 10px; padding: 8px; width: 100%; }
   /* Janela de opções do nome da regra */
-  .nr-ajuda { background: #fff7f0; border: 1.5px dashed #f7a46b; border-radius: 12px; padding: 9px 10px; margin-top: 6px; text-align: left; }
-  .nr-tit { font-size: 12px; font-weight: 700; color: #c4520a; margin-bottom: 6px; }
+  .nr-ajuda { background: #fafafa; border: 1px solid #e7e7ea; border-radius: 12px; padding: 9px 10px; margin-top: 6px; text-align: left; }
+  .nr-tit { font-size: 12px; font-weight: 700; color: #56565a; margin-bottom: 6px; }
   .nr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .nr-chip { width: auto; flex: 0 0 auto; background: #fff; color: #2d2d2d; border: 1.5px solid #ffd0ad; border-radius: 999px; font-size: 13px; font-weight: 600; padding: 7px 11px; }
+  .nr-chip { width: auto; flex: 0 0 auto; background: #fff; color: #2d2d2d; border: 1px solid #dcdcdf; border-radius: 999px; font-size: 13px; font-weight: 600; padding: 7px 11px; }
   .nr-chip:active { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; }
-  .nr-chip.outro { background: #2d2d2d; color: #ffb27a; border-color: #2d2d2d; }
+  .nr-chip.outro { background: #fff; color: #c4520a; border: 1px dashed #f7a46b; }
   .nr-ex { font-size: 12.5px; color: #56565a; margin-top: 7px; font-style: italic; }
   .nr-longo { font-size: 12.5px; color: #b42318; margin-top: 6px; font-weight: 600; }
   .nr-par { margin-top: 6px; display: grid; gap: 6px; }
@@ -594,6 +596,7 @@
         <button type="button" class="secundario limpar" id="btnDesfazer">↩ Desfazer</button>
         <button type="button" class="primario" id="btnOutro">🎤 Registrar outro</button>
       </div>
+      <button type="button" class="link-sutil" id="btnVerCaixa">Ver na Caixa de entrada →</button>
     </div>
     <button type="button" class="pautabtn" id="btnPauta" hidden></button>
     <div class="card" id="listaPauta" hidden></div>
@@ -835,13 +838,38 @@
   var est = { cfg: null, quem: '', pendentes: [], idx: 0, tri: null, destino: '', visao: null };
 
   /* ---------- utilidades ---------- */
-  function avisar(texto, tipo) {
+  function avisar(texto, tipo, botao) {
     var a = el('aviso');
     if (!texto) { a.hidden = true; return; }
     a.textContent = texto;
     a.className = 'aviso ' + (tipo || 'erro');
+    if (botao) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'aviso-acao'; b.textContent = botao.rotulo;
+      b.addEventListener('click', function () { a.hidden = true; botao.acao(); });
+      a.appendChild(b);
+    }
     a.hidden = false;
     a.scrollIntoView({ block: 'nearest' });
+  }
+  /* Abre a aba em cartões já filtrada pelo item que acabou de ser salvo. */
+  function verCartao(modo, termo) {
+    abrirAba(modo);
+    el('vgBusca').value = String(termo || '').slice(0, 60);
+    if (vg.dados) desenharVisao();
+    window.scrollTo(0, 0);
+  }
+  /* Campo obrigatório vazio: leva a pessoa até ele, contorna em vermelho e diz o que falta logo abaixo. */
+  function faltou(id, texto) {
+    var c = el(id); if (!c) { avisar(texto); return; }
+    document.querySelectorAll('.falta-msg').forEach(function (m) { m.remove(); });
+    var alvo = c.parentNode && c.parentNode.classList.contains('comvoz') ? c.parentNode : c;
+    var msg = novo('div', 'falta-msg', '⚠ ' + texto);
+    alvo.parentNode.insertBefore(msg, alvo.nextSibling);
+    c.classList.add('falta');
+    var limpar = function () { c.classList.remove('falta'); msg.remove(); };
+    c.addEventListener('input', limpar, { once: true }); c.addEventListener('change', limpar, { once: true }); c.addEventListener('click', limpar, { once: true });
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (c.focus && c.tagName !== 'DIV') setTimeout(function () { try { c.focus({ preventScroll: true }); } catch (e) {} }, 350);
   }
   function ocupado(botao, sim, texto) {
     if (!botao) return;
@@ -1161,18 +1189,18 @@
     var p = { quem: est.quem, atividade: el('mAtividade').value.trim(), area: el('mArea').value, quemFaz: juntarNomes(mapa.quem),
               onde: el('mOnde').value, status: el('mStatus').value,
               quemVai: el('mQuemVai').value.trim(), muda: el('mMuda').value.trim() };
-    if (!p.atividade) return avisar('Escreva ou fale a atividade.');
-    if (!p.area) return avisar('Escolha a área.');
-    if (!p.quemFaz) return avisar('Marque quem faz.');
-    if (!p.status) return avisar('Escolha como está.');
+    if (!p.atividade) return faltou('mAtividade', 'Escreva ou fale a atividade.');
+    if (!p.area) return faltou('mArea', 'Escolha a área.');
+    if (!p.quemFaz) return faltou('mQuem', 'Marque quem faz.');
+    if (!p.status) return faltou('mStatus', 'Escolha como está.');
     /* Regra: monta a coluna F a partir da escolha feita no bloco */
     var m = mapa.rmodo, escolhida = el('mRegra').value;
     if (m === 'ligar') {
-      if (!mapa.atuais.length && !escolhida) return avisar('Escolha a regra que vale para esta atividade (ou outra opção no bloco de regra).');
+      if (!mapa.atuais.length && !escolhida) return faltou('mRegra', 'Escolha a regra que vale para esta atividade (ou outra opção no bloco de regra).');
       p.regra = mapa.atuais.concat(escolhida ? [escolhida] : []).join(', ');
     } else if (m === 'nova') {
-      if (!el('mNovaNome').value.trim()) return avisar('Fale ou escreva o nome da regra nova.');
-      if (!el('mNovaCat').value) return avisar('Escolha a categoria da regra nova.');
+      if (!el('mNovaNome').value.trim()) return faltou('mNovaNome', 'Fale ou escreva o nome da regra nova.');
+      if (!el('mNovaCat').value) return faltou('mNovaCat', 'Escolha a categoria da regra nova.');
       p.regra = mapa.atuais.join(', ');
       p.novaRegra = { nome: el('mNovaNome').value.trim(), descricao: el('mNovaDesc').value.trim(), categoria: el('mNovaCat').value };
     } else if (m === 'nao') {
@@ -1184,7 +1212,7 @@
     function salvar() {
       chamar('salvarAtividade', [p], function (r) {
         vg.dados = null;
-        chamar('dadosMapa', [], function (d) { mapa.dados = d; limparMapa(); avisar('✓ ' + r.mensagem + ' Para ver o cartão, toque em "← Mapa das atividades (cartões)" lá em cima; ou cadastre a próxima.', 'ok'); });
+        chamar('dadosMapa', [], function (d) { mapa.dados = d; limparMapa(); avisar('✓ ' + r.mensagem + ' Pode cadastrar a próxima aqui mesmo.', 'ok', { rotulo: 'Ver o cartão desta atividade →', acao: function () { verCartao('mapa', p.atividade); } }); });
       }, el('mSalvar'), 'Salvando…');
     }
     var mudouStatus = !mapa.edit || mapa.edit.status !== p.status;
@@ -1274,15 +1302,15 @@
     pararDitado(); avisar('');
     var p = { quem: est.quem, regra: el('rRegra').value.trim(), combina: el('rCombina').value.trim(), categoria: el('rCategoria').value,
               quemConstroi: el('rQuem').value, onde: el('rOnde').value, status: el('rStatus').value };
-    if (!p.regra) return avisar('Fale ou escreva a regra.');
-    if (!p.categoria) return avisar('Escolha a categoria.');
-    if (!p.onde) return avisar('Escolha onde fica.');
-    if (!p.status) return avisar('Escolha o status.');
+    if (!p.regra) return faltou('rRegra', 'Fale ou escreva o nome da regra.');
+    if (!p.categoria) return faltou('rCategoria', 'Escolha a categoria.');
+    if (!p.onde) return faltou('rOnde', 'Escolha onde fica.');
+    if (!p.status) return faltou('rStatus', 'Escolha o status.');
     if (regras.edit) { p.linha = regras.edit.linha; p.codigo = regras.edit.codigo; }
     function salvar() {
       chamar('salvarRegra', [p], function (r) {
         vg.dados = null;
-        chamar('dadosRegistro', [], function (d) { regras.dados = d; limparRegra(); avisar('✓ ' + r.mensagem + ' Para ver o cartão, toque em "← Registro (cartões)" lá em cima; ou cadastre a próxima.', 'ok'); });
+        chamar('dadosRegistro', [], function (d) { regras.dados = d; limparRegra(); avisar('✓ ' + r.mensagem + ' Pode cadastrar a próxima aqui mesmo.', 'ok', { rotulo: 'Ver o cartão desta regra →', acao: function () { verCartao('regras', p.regra); } }); });
       }, el('rSalvar'), 'Salvando…');
     }
     var mudouStatus = !regras.edit || regras.edit.status !== p.status;
@@ -1483,12 +1511,13 @@
       el('envSub').textContent = r.reuniao
         ? 'Entrou na pauta da próxima reunião semanal e aparece primeiro na lista da reunião.'
         : 'Ficou guardado na Caixa de entrada e vai ser organizado na reunião da semana.';
-      recarregarPauta();
+      recarregarPauta(); carregarPainel();
       el('reg1').hidden = true; el('reg3').hidden = false;
       window.scrollTo(0, 0);
     }, el('btnInterpretar'), 'Enviando…');
   });
   el('btnOutro').addEventListener('click', irRegistrar);
+  el('btnVerCaixa').addEventListener('click', function () { abrirAba('caixa'); });
   el('btnDesfazer').addEventListener('click', function () {
     if (!ultimo) return;
     var r = ultimo;
@@ -1497,7 +1526,7 @@
       novoRegistro();
       el('fala').value = r.texto; base = r.texto; micParado();
       if (r.reuniao) { el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); }
-      recarregarPauta();
+      recarregarPauta(); carregarPainel();
       avisar('Desfeito. O texto voltou para a caixa: corrija e envie de novo, ou toque em Limpar.', 'ok');
     }, el('btnDesfazer'), 'Desfazendo…');
   });
@@ -2101,7 +2130,7 @@
     c.appendChild(novo('div', 'vg-texto', i.texto));
     c.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
     if (i.linha && !vg.rev) {
-      var ir = novo('button', 'vg-acao pri', '▶ Encaminhar este item agora'); ir.type = 'button'; ir.style.marginTop = '10px';
+      var ir = novo('button', 'vg-acao', '▶ Encaminhar este item agora'); ir.type = 'button'; ir.style.marginTop = '10px';
       ir.addEventListener('click', function () { abrirReuniao(i.linha); });
       c.appendChild(ir);
     }
@@ -2490,8 +2519,10 @@
       b.addEventListener('click', function () {
         var resto = input.value.trim();
         MODELOS_REGRA.forEach(function (x) { if (resto.toLowerCase().indexOf(x[0].toLowerCase()) === 0) resto = resto.slice(x[0].length).trim(); });
-        input.value = mdl[0] + ' ' + resto + (resto ? '' : '');
-        input.value = input.value.replace(/\s+$/, ' ');
+        // Texto longo (sugestão automática ou fala inteira) não vira nome: fica só o começo escolhido; o detalhe já está na Descrição.
+        if (resto.split(/\s+/).length > 5) resto = '';
+        if (resto && resto.charAt(0) === resto.charAt(0).toUpperCase() && resto.charAt(1) !== resto.charAt(1).toUpperCase()) resto = resto.charAt(0).toLowerCase() + resto.slice(1);
+        input.value = mdl[0] + ' ' + resto;
         ex.textContent = 'Ex.: ' + mdl[1];
         input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
         atualizar();
