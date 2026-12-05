@@ -15,13 +15,13 @@
   .marca { font-weight: 700; font-size: 16px; }
   .marca small { display: block; font-weight: 500; font-size: 12px; color: #6b7280; }
   .eu { font-size: 13px; color: #374151; text-align: right; }
-  .eu button { all: unset; color: #1d4ed8; cursor: pointer; text-decoration: underline; }
+  .eu button { all: unset; color: #ea5a0c; cursor: pointer; text-decoration: underline; }
 
   .trilha { display: flex; align-items: stretch; gap: 4px; margin-bottom: 14px; overflow-x: auto; }
   .passo { flex: 1 1 0; min-width: 72px; background: #e5e7eb; color: #6b7280; border-radius: 10px; padding: 7px 6px; font-size: 11.5px; line-height: 1.25; text-align: center; }
   .passo b { display: block; font-size: 12.5px; color: inherit; }
-  .passo.ativo { background: #14532d; color: #fff; }
-  .passo.feito { background: #bbf7d0; color: #14532d; }
+  .passo.ativo { background: #c4520a; color: #fff; }
+  .passo.feito { background: #ffe4cc; color: #c4520a; }
   .seta { align-self: center; color: #9ca3af; font-size: 12px; }
 
   .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -33,81 +33,81 @@
   textarea { min-height: 96px; resize: vertical; }
   button { font: inherit; font-size: 15.5px; font-weight: 600; border: 0; border-radius: 12px; padding: 13px; width: 100%; cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
-  .primario { background: #14532d; color: #fff; }
+  .primario { background: #c4520a; color: #fff; }
   .secundario { background: #e5e7eb; color: #1c2430; }
-  .mic { background: #1d4ed8; color: #fff; margin-bottom: 8px; }
+  .mic { background: #ea5a0c; color: #fff; margin-bottom: 8px; }
   .mic.ouvindo { background: #f7631b; }
   .limpar { flex: 0 0 38%; }
   .centro { text-align: center; }
   .centro textarea { text-align: left; }
-  .micbig { width: 132px; height: 132px; border-radius: 50%; padding: 0; margin: 8px auto 6px; display: block; background: #1d4ed8; color: #fff; box-shadow: 0 6px 18px rgba(29,78,216,.35); }
+  .micbig { width: 132px; height: 132px; border-radius: 50%; padding: 0; margin: 8px auto 6px; display: block; background: #ea5a0c; color: #fff; box-shadow: 0 6px 18px rgba(247,99,27,.35); }
   .micbig .icone { font-size: 56px; line-height: 1; }
   .micbig.ouvindo { background: #f7631b; box-shadow: 0 0 0 10px rgba(247,99,27,.18); animation: pulso 1.2s infinite; }
   @keyframes pulso { 50% { box-shadow: 0 0 0 18px rgba(247,99,27,.08); } }
-  .miclabel { font-weight: 700; font-size: 15px; margin-bottom: 12px; color: #1d4ed8; }
+  .miclabel { font-weight: 700; font-size: 15px; margin-bottom: 12px; color: #ea5a0c; }
   .miclabel.ouvindo { color: #f7631b; }
   .nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .nomes button { background: #f3f4f6; color: #1c2430; font-size: 17px; padding: 16px 8px; }
-  .feito { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #14532d; font-size: 36px; font-weight: 800; line-height: 64px; margin: 4px auto 8px; }
+  .feito { width: 64px; height: 64px; border-radius: 50%; background: #fff1e6; color: #c4520a; font-size: 36px; font-weight: 800; line-height: 64px; margin: 4px auto 8px; }
   .enviado { background: #f9fafb; border-radius: 10px; padding: 12px; text-align: left; font-size: 15px; }
   .centro-chips { justify-content: center; }
   body.comabas main { padding-bottom: 90px; }
   .abas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; border-top: 1px solid #e5e7eb; box-shadow: 0 -2px 10px rgba(0,0,0,.06); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
   .abas button { flex: 1; background: none; border-radius: 0; color: #6b7280; font-size: 12.5px; padding: 8px 4px 10px; }
   .abas button span { display: block; font-size: 22px; }
-  .abas button.ativa { color: #14532d; box-shadow: inset 0 3px 0 #14532d; }
+  .abas button.ativa { color: #c4520a; box-shadow: inset 0 3px 0 #c4520a; }
   .chave { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: #1c2430; cursor: pointer; text-align: left; }
   .chave input { position: absolute; opacity: 0; width: 0; height: 0; }
   .chave .trilho { flex: 0 0 46px; height: 26px; border-radius: 999px; background: #d1d5db; position: relative; transition: background .2s; }
   .chave .trilho::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
-  .chave input:checked + .trilho { background: #b45309; }
+  .chave input:checked + .trilho { background: #f7631b; }
   .chave input:checked + .trilho::after { left: 23px; }
-  .pautabtn { background: #fef3c7; color: #92400e; font-size: 14px; padding: 11px; margin-bottom: 10px; }
-  .pautachip { background: #fef3c7; color: #92400e; }
-  .pautaitem { border-left: 4px solid #f59e0b; padding: 4px 0 4px 10px; margin-bottom: 10px; text-align: left; }
+  .pautabtn { background: #fff1e6; color: #c4520a; font-size: 14px; padding: 11px; margin-bottom: 10px; }
+  .pautachip { background: #fff1e6; color: #c4520a; }
+  .pautaitem { border-left: 4px solid #f7631b; padding: 4px 0 4px 10px; margin-bottom: 10px; text-align: left; }
   .pautaitem small { display: block; color: #6b7280; font-size: 12px; }
   .comvoz { display: flex; gap: 8px; align-items: stretch; }
   .comvoz textarea { flex: 1; min-height: 60px; }
-  .micmini { flex: 0 0 52px; width: 52px; padding: 0; background: #1d4ed8; color: #fff; font-size: 22px; }
+  .micmini { flex: 0 0 52px; width: 52px; padding: 0; background: #ea5a0c; color: #fff; font-size: 22px; }
   .micmini.ouvindo { background: #f7631b; }
   .marcar { display: flex; flex-wrap: wrap; gap: 8px; }
   .marcar button { width: auto; flex: 0 0 auto; background: #f3f4f6; color: #1c2430; font-size: 14px; padding: 9px 13px; border: 2px solid transparent; }
-  .marcar button.on { background: #dcfce7; border-color: #14532d; color: #14532d; }
+  .marcar button.on { background: #fff1e6; border-color: #c4520a; color: #c4520a; }
   .lista { margin-top: 10px; }
   .lista button { display: block; text-align: left; background: #f9fafb; color: inherit; font-weight: 500; font-size: 14.5px; padding: 11px 12px; margin-bottom: 8px; border: 1px solid #eef0f3; }
   .lista button small { display: block; color: #6b7280; font-size: 12.5px; font-weight: 400; margin-top: 3px; }
-  .lista button.sel { border-color: #14532d; background: #f0fdf4; }
+  .lista button.sel { border-color: #c4520a; background: #fff7f0; }
   .conta { font-size: 13px; color: #6b7280; font-weight: 500; }
   .editando { background: #fffbeb; }
-  .mais { background: none; color: #1d4ed8; font-weight: 600; font-size: 14px; padding: 10px; }
+  .mais { background: none; color: #ea5a0c; font-weight: 600; font-size: 14px; padding: 10px; }
   .linha { display: flex; gap: 10px; margin-top: 14px; }
-  .voltar { all: unset; cursor: pointer; color: #1d4ed8; font-size: 14px; margin-bottom: 10px; display: inline-block; }
+  .voltar { all: unset; cursor: pointer; color: #ea5a0c; font-size: 14px; margin-bottom: 10px; display: inline-block; }
   .dica { font-size: 12.5px; color: #6b7280; margin: 8px 0 0; }
 
   .opcao { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; margin-bottom: 10px; color: inherit; font-weight: 400; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
   .opcao strong { display: block; font-size: 16px; margin-bottom: 3px; }
   .opcao span { color: #6b7280; font-size: 13px; }
-  .opcao .selo { float: right; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+  .opcao .selo { float: right; background: #fff1e6; color: #c4520a; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
   .opcao:disabled { background: #f9fafb; }
 
   .aviso { border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
   .erro { background: #fff1e6; color: #c4520a; }
-  .ok { background: #dcfce7; color: #14532d; }
+  .ok { background: #fff1e6; color: #c4520a; }
 
-  .item { border-left: 4px solid #f59e0b; padding: 2px 0 2px 12px; margin-bottom: 12px; }
+  .item { border-left: 4px solid #f7631b; padding: 2px 0 2px 12px; margin-bottom: 12px; }
   .item .meta { font-size: 12.5px; color: #6b7280; margin-bottom: 4px; }
   .item .texto { font-size: 16px; }
-  .sugestao { background: #eff6ff; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
-  .sugestao b { color: #1e3a8a; }
+  .sugestao { background: #fff7f0; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .sugestao b { color: #c4520a; }
   .destinos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .destinos button { background: #f3f4f6; color: #1c2430; font-size: 13.5px; padding: 11px 8px; border: 2px solid transparent; }
-  .destinos button.escolhido { border-color: #14532d; background: #dcfce7; }
-  .destinos button .ia { display: block; font-size: 11px; color: #1d4ed8; font-weight: 600; }
-  .para-onde { background: #f0fdf4; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 12px 0 2px; color: #14532d; }
+  .destinos button.escolhido { border-color: #c4520a; background: #fff1e6; }
+  .destinos button .ia { display: block; font-size: 11px; color: #ea5a0c; font-weight: 600; }
+  .para-onde { background: #fff7f0; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 12px 0 2px; color: #c4520a; }
   .progresso { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
 
   .numeros { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .grande { font-size: 32px; font-weight: 800; color: #14532d; line-height: 1; }
+  .grande { font-size: 32px; font-weight: 800; color: #c4520a; line-height: 1; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .chip { background: #f3f4f6; border-radius: 999px; padding: 5px 10px; font-size: 13px; }
   .chip b { margin-left: 4px; }
@@ -218,7 +218,7 @@
   .vg-status { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e2e5; }
   .vg-status label { margin: 0; flex: 0 0 auto; }
   .vg-status select { flex: 1; padding: 8px; font-size: 15px; }
-  .vg-ok { flex: 0 0 auto; font-size: 12.5px; color: #15803d; font-weight: 700; min-width: 0; }
+  .vg-ok { flex: 0 0 auto; font-size: 12.5px; color: #ea5a0c; font-weight: 700; min-width: 0; }
   .vg-editar { background: none; color: #c4520a; font-size: 14px; padding: 8px 0 0; text-align: left; }
   .vg-ligadas { margin-top: 10px; }
   .vg-lrot { display: block; font-size: 12px; color: #6b6b70; margin-bottom: 6px; }
@@ -232,7 +232,7 @@
   .vg-desc { display: block; font-size: 13.5px; color: #3f3f44; }
   .vg-rotulo { display: block; font-size: 11px; color: #6b6b70; margin-top: 6px; }
   .vg-selo { display: inline-block; background: #fff1e6; color: #c4520a; border: 1px solid #f7631b; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-top: 6px; }
-  .vg-semregra.ok { background: #eef7f0; color: #2f6b3f; }
+  .vg-semregra.ok { background: #fff1e6; color: #c4520a; }
   .vg-acoes { display: grid; gap: 6px; margin-top: 8px; }
   .vg-acao { background: #fff; color: #2d2d2d; border: 1.5px solid #ffd8bf; text-align: left; font-size: 14px; font-weight: 600; padding: 10px 12px; }
   .vg-acao:active { background: #fff1e6; }
@@ -312,6 +312,9 @@
 
   /* Página inicial no modelo da tela da reunião (cartão, progresso, "Para onde vai?" com o nome das abas) */
   .ini-prog { text-align: left; }
+  .m-regra-modo button { text-align: left; font-size: 13.5px; line-height: 1.25; }
+  #mRegraLigar select, #mRegraNova select { margin-top: 6px; }
+  #mRegraDica:empty { display: none; }
   .ini-abas { margin-top: 12px; border-top: 3px solid #f7631b; }
   .ini-grade button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 12px 10px; min-height: 92px; background: #f4f4f5; }
   .ini-grade button b { font-size: 14.5px; line-height: 1.2; }
@@ -382,6 +385,102 @@
   .dlg-item { background: #fff7f0; border: 1.5px solid #ffd8bf; border-radius: 12px; padding: 9px 11px; text-align: left; color: #2d2d2d; font-weight: 400; font-size: 13.5px; }
   .dlg-item b { display: block; color: #c4520a; font-size: 13px; }
   .dlg-botoes { display: grid; gap: 8px; }
+  /* ===== Cores LIEN dominantes em todas as páginas (sem verde, azul ou vermelho) ===== */
+  .ok { background: #fff1e6; color: #c4520a; border-left: 4px solid #f7631b; }
+  .sugestao { background: #2d2d2d; color: #f1f1f2; border-left: 4px solid #f7631b; }
+  .sugestao b { color: #ff9a3c; }
+  .destinos button .ia { color: #ea5a0c; }
+  .vg-ok { color: #ea5a0c; }
+  .vg-semregra.ok { background: #fff1e6; color: #c4520a; border-left: 0; }
+  .card { border-top: 3px solid #f7631b; }
+  .vg-card { border-top: 0; }
+  #reg1, #reg3 { border-top: 0; }
+  .progresso { color: #c4520a; font-weight: 700; }
+  .item { border-left-color: #f7631b; }
+  .lista button { border-left: 3px solid #ffd8bf; }
+  .lista button.sel { border-left-color: #f7631b; }
+  select:focus, textarea:focus, input:focus { outline: 2px solid #f7631b; outline-offset: 0; border-color: #f7631b; }
+  .secundario { background: #ececee; color: #2d2d2d; }
+  .voltar { font-weight: 700; }
+  .vg-foco { background: #2d2d2d; border-left: 4px solid #f7631b; }
+  .conta { color: #56565a; }
+  /* ===== Layout LIEN dominante em todas as telas: grafite + laranja ===== */
+  body { background: linear-gradient(180deg, #2d2d2d 0, #2d2d2d 150px, #fbeadb 150px, #fff4ec 100%); background-attachment: scroll; }
+  body.inicio { background: linear-gradient(180deg, #2d2d2d 0, #2d2d2d 300px, #fbeadb 300px, #fff4ec 100%); }
+  .topo { border-bottom: 4px solid #f7631b; border-radius: 0 0 18px 18px; }
+  body.inicio .topo { border-bottom: 0; }
+  .aba-cab { border-bottom: 4px solid #f7631b; }
+  .card { box-shadow: 0 8px 22px -12px rgba(196,82,10,.45), 0 1px 3px rgba(0,0,0,.05); }
+  .card h2 { color: #2d2d2d; }
+  label { color: #2d2d2d; }
+  label::before { content: ''; display: inline-block; width: 4px; height: 12px; border-radius: 2px; background: #f7631b; margin-right: 6px; vertical-align: -1px; }
+  .vg-check::before, .vg-status label::before { display: none; }
+  select, textarea, input { border-color: #f3c9ad; background: #fffcfa; }
+  .vg-filtros button, .vg-sub button { background: #fff1e6; color: #c4520a; }
+  .vg-filtros button.on, .vg-sub button.on { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; border-color: transparent; }
+  .vg-sub button.on b { color: #2d2d2d; }
+  .vg-tag { background: #fff1e6; color: #c4520a; }
+  .vg-tag.st { background: #2d2d2d; color: #ffb27a; }
+  .destinos button, .dest, .ini-grade button, .marcar button, .nomes button { background: #fff1e6; color: #2d2d2d; border-color: #ffd8bf; }
+  .nomes button { border: 2px solid #ffd8bf; font-weight: 700; }
+  .nomes button:active { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; }
+  .destinos button.escolhido, .dest.on, .ini-grade button.escolhido { background: #ffe0c7; border-color: #f7631b; }
+  .lista button { background: #fff7f0; border-color: #ffe4cc; }
+  .secundario { background: #2d2d2d; color: #fff; }
+  .secundario:active { background: #3a3a40; }
+  .rev-topo { border-left: 4px solid #f7631b; }
+  .vg-card { border-left-width: 5px; }
+  .abas { background: #2d2d2d; box-shadow: 0 -6px 20px rgba(0,0,0,.25); border-top: 3px solid #f7631b; }
+  .abas button { color: #c9c9cc; }
+  .abas button.ativa { color: #ffb27a; }
+  .voltar { color: #ffb27a; }
+  .toast { background: linear-gradient(135deg, #ff8a1f, #f7631b); }
+  .dlg { border-top: 5px solid #f7631b; }
+  /* ===== Layout leve (pedido 05/12): fundo claro e neutro, laranja só como destaque ===== */
+  html, body { background-color: #f6f5f4; }
+  body { min-height: 100vh; background: #f6f5f4 linear-gradient(180deg, #2d2d2d 0, #2d2d2d 96px, #f6f5f4 96px) no-repeat; }
+  body.inicio { background: #f6f5f4 linear-gradient(180deg, #2d2d2d 0, #2d2d2d 260px, #f6f5f4 260px) no-repeat; }
+  .topo { border-bottom: 2px solid #f7631b; }
+  .aba-cab { border-bottom: 0; }
+  .card { border-top: 0; box-shadow: 0 4px 14px -8px rgba(45,45,45,.25), 0 1px 2px rgba(0,0,0,.04); }
+  label::before { display: none; }
+  select, textarea, input { border-color: #dcdcdf; background: #fff; }
+  .vg-filtros button, .vg-sub button, .vg-tag { background: #fff; color: #56565a; border: 1px solid #e2e2e5; }
+  .vg-filtros button.on, .vg-sub button.on { background: #2d2d2d; color: #fff; border-color: #2d2d2d; }
+  .vg-sub button.on b { color: #ffb27a; }
+  .destinos button, .dest, .ini-grade button, .marcar button, .nomes button { background: #fff; color: #2d2d2d; border-color: #e2e2e5; }
+  .nomes button { border: 1.5px solid #e2e2e5; }
+  .destinos button.escolhido, .dest.on, .ini-grade button.escolhido { background: #fff7f0; border-color: #f7a46b; }
+  .lista button { background: #fff; border-color: #e7e7ea; border-left: 3px solid #e7e7ea; }
+  .lista button.sel { border-left-color: #f7631b; }
+  .secundario { background: #ececee; color: #2d2d2d; }
+  .secundario:active { background: #dedee1; }
+  .abas { border-top: 0; box-shadow: 0 -4px 14px rgba(0,0,0,.15); }
+  .item { border-left-color: #e2e2e5; }
+  .ok { background: #f4f4f5; color: #2d2d2d; border-left: 3px solid #f7a46b; }
+  .vg-card { border-left-width: 3px; }
+  .rev-topo { border-left: 3px solid #f7a46b; }
+  .dlg { border-top: 3px solid #f7631b; }
+  .nr-ajuda { background: #fafafa; border: 1px dashed #d6d6da; }
+  .nr-chip { border: 1px solid #e2e2e5; }
+  .nr-tit { color: #56565a; }
+  /* Janela de opções do nome da regra */
+  .nr-ajuda { background: #fff7f0; border: 1.5px dashed #f7a46b; border-radius: 12px; padding: 9px 10px; margin-top: 6px; text-align: left; }
+  .nr-tit { font-size: 12px; font-weight: 700; color: #c4520a; margin-bottom: 6px; }
+  .nr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nr-chip { width: auto; flex: 0 0 auto; background: #fff; color: #2d2d2d; border: 1.5px solid #ffd0ad; border-radius: 999px; font-size: 13px; font-weight: 600; padding: 7px 11px; }
+  .nr-chip:active { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; }
+  .nr-chip.outro { background: #2d2d2d; color: #ffb27a; border-color: #2d2d2d; }
+  .nr-ex { font-size: 12.5px; color: #56565a; margin-top: 7px; font-style: italic; }
+  .nr-longo { font-size: 12.5px; color: #b42318; margin-top: 6px; font-weight: 600; }
+  .nr-par { margin-top: 6px; display: grid; gap: 6px; }
+  .nr-par:empty { display: none; }
+  /* Cores de sinal (exceção combinada): verde = deu certo; vermelho = erro ou alerta que precisa de atenção */
+  .aviso.ok { background: #e7f6ec; color: #166534; border-left: 4px solid #22a052; }
+  .aviso.erro { background: #fdecec; color: #b42318; border-left: 4px solid #d92d20; }
+  .vg-ok { color: #16803c; }
+  .vg-semregra.ok { background: #e7f6ec; color: #166534; }
+  .feito { background: #e7f6ec; color: #16803c; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -400,6 +499,7 @@
 
   <!-- Quem é você -->
   <section id="telaNome" hidden>
+    <div class="aba-cab"><span class="aba-ico" data-ico="cargo"></span><div class="aba-tx"><small>Ferramenta de Gestão LIEN</small><h2>Bem-vinda, bem-vindo</h2><p>Registro por voz da equipe: Caixa de entrada, Mapa, Registro, Por cargo e Projetos.</p></div></div>
     <div class="card">
       <h2>Quem é você?</h2>
       <p class="sub">Toque no seu nome. O celular lembra nas próximas vezes.</p>
@@ -532,6 +632,8 @@
 
   <!-- Mapa das atividades (preenchimento manual) -->
   <section id="telaMapa" hidden>
+    <button type="button" class="voltar" data-ir-aba="mapa">← Mapa das atividades (cartões)</button>
+    <div class="aba-cab"><span class="aba-ico" data-ico="mapa"></span><div class="aba-tx"><small>Aba da planilha · cadastrar e editar</small><h2>Mapa das atividades</h2><p>Atividade, quem faz, o que muda, a regra que vale e como está.</p></div></div>
     <div class="card" id="mapaForm">
       <h2 id="mapaTitulo">Nova atividade</h2>
       <p class="sub" id="mapaSub">Preencha e toque em Salvar. Para mudar uma que já existe, toque nela na lista abaixo.</p>
@@ -545,8 +647,28 @@
       <div class="comvoz"><input type="text" id="mQuemVai" placeholder="Ex.: Isadora"><button type="button" class="micmini" data-ditar="mQuemVai">🎤</button></div>
       <label for="mMuda">O que muda <span class="ajuda">— opcional</span></label>
       <div class="comvoz"><textarea id="mMuda" rows="2" placeholder="Ex.: Passa a ser feito toda segunda"></textarea><button type="button" class="micmini" data-ditar="mMuda">🎤</button></div>
-      <label for="mRegra">Regra ligada <span class="ajuda">— a regra do Registro que vale para esta atividade</span></label>
-      <select id="mRegra"></select>
+      <label>Regra que vale para esta atividade <span class="ajuda">— fica na coluna "Regra (cód.)" do Mapa</span></label>
+      <div class="destinos m-regra-modo" id="mRegraModo">
+        <button type="button" data-rm="ligar">🔗 Ligar a uma regra que já existe</button>
+        <button type="button" data-rm="nova">➕ Criar regra nova</button>
+        <button type="button" data-rm="nao">✔ Não precisa de regra</button>
+        <button type="button" data-rm="depois">⏳ Avaliar depois</button>
+      </div>
+      <div class="vg-painel" id="mRegraLigar" hidden>
+        <div class="vg-prev" id="mRegraAtuais"></div>
+        <select id="mRegra"></select>
+        <div class="vg-prev" id="mRegraPrev"></div>
+      </div>
+      <div class="vg-painel" id="mRegraNova" hidden>
+        <p class="dica" id="mNovaInfo"></p>
+        <label for="mNovaNome">Nome da regra</label>
+        <div class="comvoz"><input type="text" id="mNovaNome" placeholder="Ex.: Quem aprova desconto na cotação"><button type="button" class="micmini" data-ditar="mNovaNome">🎤</button></div>
+        <label for="mNovaDesc">Descrição <span class="ajuda">— o que combina</span></label>
+        <div class="comvoz"><textarea id="mNovaDesc" rows="3" placeholder="Quem faz, quem decide, prazo, valor…"></textarea><button type="button" class="micmini" data-ditar="mNovaDesc">🎤</button></div>
+        <label for="mNovaCat">Categoria</label>
+        <select id="mNovaCat"></select>
+      </div>
+      <p class="dica" id="mRegraDica"></p>
       <label for="mOnde">Onde fica o registro <span class="ajuda">— opcional por enquanto</span></label>
       <select id="mOnde"></select>
       <label for="mStatus">Como está</label>
@@ -565,6 +687,8 @@
 
   <!-- Registro (regras) -->
   <section id="telaRegras" hidden>
+    <button type="button" class="voltar" data-ir-aba="regras">← Registro (cartões)</button>
+    <div class="aba-cab"><span class="aba-ico" data-ico="regras"></span><div class="aba-tx"><small>Aba da planilha · cadastrar e editar</small><h2>Registro</h2><p>As regras combinadas: nome, descrição, quem constrói e status.</p></div></div>
     <div class="card" id="regraForm">
       <h2 id="rTitulo">Nova regra</h2>
       <p class="sub" id="rSub">Fale o nome da regra e a descrição (o que combina); escolha o resto. Código e data entram sozinhos.</p>
@@ -602,6 +726,10 @@
     <div class="card" id="reuVazia" hidden>
       <h2 id="reuFimTitulo">Caixa de entrada em dia ✅</h2>
       <p class="sub" id="reuFimTexto">Não há itens esperando triagem.</p>
+      <div class="linha">
+        <button type="button" class="secundario" id="reuFimInicio">🏠 Início</button>
+        <button type="button" class="primario" id="reuFimCaixa">Ver a Caixa de entrada</button>
+      </div>
     </div>
     <div class="card" id="reuItem" hidden>
       <div class="progresso" id="progresso"></div>
@@ -883,7 +1011,7 @@
       var r = new Rec(); r.lang = 'pt-BR'; r.continuous = !/Android/.test(navigator.userAgent); r.interimResults = true;
       r.onresult = function (ev) {
         var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
-        alvo.value = (base0 + ' ' + t).trim();
+        alvo.value = (base0 + ' ' + t).trim(); alvo.dispatchEvent(new Event('input'));
       };
       r.onerror = function (ev) { var m = ERROS_MIC.hasOwnProperty(ev.error) ? ERROS_MIC[ev.error] : 'O microfone deu erro (' + ev.error + ').'; if (m) avisar(m); };
       r.onend = function () { b.classList.remove('ouvindo'); b.textContent = '🎤'; if (ditando && ditando.rec === r) ditando = null; };
@@ -893,7 +1021,7 @@
   }
 
   /* ---------- Mapa das atividades ---------- */
-  var mapa = { dados: null, edit: null, quem: [] };
+  var mapa = { dados: null, edit: null, quem: [], atuais: [], rmodo: 'depois' };
   function abrirMapa(linhaEditar) {
     mostrar('telaMapa');
     el('mLista').textContent = 'Carregando…';
@@ -909,12 +1037,60 @@
   }
   function preencherRegras() {
     var s = el('mRegra'); s.textContent = '';
-    var v = document.createElement('option'); v.value = ''; v.textContent = 'Nenhuma regra ligada'; s.appendChild(v);
+    var v = document.createElement('option'); v.value = '';
+    v.textContent = mapa.atuais.length ? 'Ligar mais uma? Escolha… (opcional)' : 'Escolha a regra…'; s.appendChild(v);
     (mapa.dados.regras || []).forEach(function (r) {
+      if (mapa.atuais.indexOf(r.codigo) !== -1) return;
       var o = document.createElement('option'); o.value = r.codigo;
-      o.textContent = r.codigo + ' — ' + (r.regra.length > 70 ? r.regra.slice(0, 70) + '…' : r.regra);
+      var nome = r.regra || '(sem nome)';
+      o.textContent = r.codigo + ' — ' + (nome.length > 70 ? nome.slice(0, 70) + '…' : nome);
       s.appendChild(o);
     });
+    el('mRegraAtuais').textContent = mapa.atuais.length ? 'Já ligadas: ' + mapa.atuais.map(function (c) {
+      var r = (mapa.dados.regras || []).filter(function (x) { return x.codigo === c; })[0];
+      return c + (r && r.regra ? ' · ' + r.regra : '');
+    }).join('  |  ') : '';
+    el('mRegraPrev').textContent = '';
+  }
+  el('mRegra').addEventListener('change', function () {
+    var r = (mapa.dados.regras || []).filter(function (x) { return x.codigo === el('mRegra').value; })[0];
+    el('mRegraPrev').textContent = r ? r.codigo + ' · ' + (r.regra || '(sem nome)') + ' — ' + (r.combina || 'ainda sem descrição') : '';
+  });
+  /* Regra da atividade: as mesmas 4 escolhas do cartão (ligar · criar · não precisa · avaliar depois). */
+  var DICA_REGRA = {
+    ligar: 'A regra escolhida soma às que já estão ligadas.',
+    nova: '',
+    nao: 'Grava "Não precisa de regra": a atividade é só "quem faz" e não há nada a combinar. Dá para mudar depois.',
+    depois: 'Fica sem regra por enquanto e aparece com "⚠ avaliar regra" para a equipe decidir.'
+  };
+  function modoRegra(m) {
+    mapa.rmodo = m;
+    document.querySelectorAll('#mRegraModo button').forEach(function (b) { b.classList.toggle('escolhido', b.getAttribute('data-rm') === m); });
+    el('mRegraLigar').hidden = m !== 'ligar';
+    el('mRegraNova').hidden = m !== 'nova';
+    el('mNovaInfo').textContent = 'Vai entrar no Registro como ' + (mapa.dados && mapa.dados.proximo || 'próxima regra') +
+      ', status "A construir", e já fica ligada a esta atividade' + (mapa.atuais.length ? ' (junto com ' + mapa.atuais.join(', ') + ')' : '') + '.';
+    el('mRegraDica').textContent = m === 'depois' && mapa.atuais.length
+      ? 'Atenção: desliga ' + mapa.atuais.join(', ') + ' desta atividade e ela volta para "⚠ avaliar regra".'
+      : m === 'nao' && mapa.atuais.length ? 'Atenção: desliga ' + mapa.atuais.join(', ') + ' e grava "Não precisa de regra".' : DICA_REGRA[m];
+  }
+  document.querySelectorAll('#mRegraModo button').forEach(function (b) {
+    b.addEventListener('click', function () { modoRegra(b.getAttribute('data-rm')); });
+  });
+  function categoriaPadrao() {
+    var cats = (mapa.dados && mapa.dados.categorias) || [], a = el('mArea').value;
+    return cats.indexOf(a) !== -1 ? a : '';
+  }
+  el('mArea').addEventListener('change', function () { if (!mapa.catMexida) el('mNovaCat').value = categoriaPadrao(); });
+  el('mNovaCat').addEventListener('change', function () { mapa.catMexida = true; });
+  function limparRegraMapa(it) {
+    mapa.atuais = it ? codigosDe(it.regra) : [];
+    mapa.catMexida = false;
+    el('mNovaNome').value = ''; el('mNovaDesc').value = ''; if (el('mNovaNome')._nr) el('mNovaNome')._nr();
+    preencher(el('mNovaCat'), (mapa.dados && mapa.dados.categorias) || [], null, 'Escolha a categoria…');
+    el('mNovaCat').value = categoriaPadrao();
+    preencherRegras();
+    modoRegra(!it ? 'depois' : mapa.atuais.length ? 'ligar' : it.regra === SEM_REGRA ? 'nao' : 'depois');
   }
   function desenharQuem() {
     el('mQuem').textContent = '';
@@ -939,7 +1115,8 @@
   function limparMapa() {
     pararDitado();
     mapa.edit = null; mapa.quem = [];
-    el('mAtividade').value = ''; el('mArea').value = ''; el('mOnde').value = ''; el('mStatus').value = ''; el('mRegra').value = ''; el('mQuemVai').value = ''; el('mMuda').value = '';
+    el('mAtividade').value = ''; el('mArea').value = ''; el('mOnde').value = ''; el('mStatus').value = ''; el('mQuemVai').value = ''; el('mMuda').value = '';
+    limparRegraMapa(null);
     el('mapaTitulo').textContent = 'Nova atividade';
     el('mapaSub').textContent = 'Preencha e toque em Salvar. Para mudar uma que já existe, toque nela na lista abaixo.';
     el('mapaForm').classList.remove('editando');
@@ -953,7 +1130,7 @@
     garantirOpcao(el('mArea'), it.area); el('mArea').value = it.area;
     garantirOpcao(el('mOnde'), it.onde); el('mOnde').value = it.onde;
     garantirOpcao(el('mStatus'), it.status); el('mStatus').value = it.status;
-    garantirOpcao(el('mRegra'), it.regra || ''); el('mRegra').value = it.regra || '';
+    limparRegraMapa(it);
     el('mapaTitulo').textContent = 'Editando atividade';
     el('mapaSub').textContent = 'Linha ' + it.linha + ' do Mapa. Hoje: "' + (it.quemFaz || 'sem nome') + '". Mude o que precisar e toque em Salvar.';
     el('mapaForm').classList.add('editando');
@@ -982,24 +1159,50 @@
   el('mSalvar').addEventListener('click', function () {
     pararDitado(); avisar('');
     var p = { quem: est.quem, atividade: el('mAtividade').value.trim(), area: el('mArea').value, quemFaz: juntarNomes(mapa.quem),
-              onde: el('mOnde').value, status: el('mStatus').value, regra: el('mRegra').value,
+              onde: el('mOnde').value, status: el('mStatus').value,
               quemVai: el('mQuemVai').value.trim(), muda: el('mMuda').value.trim() };
     if (!p.atividade) return avisar('Escreva ou fale a atividade.');
     if (!p.area) return avisar('Escolha a área.');
     if (!p.quemFaz) return avisar('Marque quem faz.');
     if (!p.status) return avisar('Escolha como está.');
+    /* Regra: monta a coluna F a partir da escolha feita no bloco */
+    var m = mapa.rmodo, escolhida = el('mRegra').value;
+    if (m === 'ligar') {
+      if (!mapa.atuais.length && !escolhida) return avisar('Escolha a regra que vale para esta atividade (ou outra opção no bloco de regra).');
+      p.regra = mapa.atuais.concat(escolhida ? [escolhida] : []).join(', ');
+    } else if (m === 'nova') {
+      if (!el('mNovaNome').value.trim()) return avisar('Fale ou escreva o nome da regra nova.');
+      if (!el('mNovaCat').value) return avisar('Escolha a categoria da regra nova.');
+      p.regra = mapa.atuais.join(', ');
+      p.novaRegra = { nome: el('mNovaNome').value.trim(), descricao: el('mNovaDesc').value.trim(), categoria: el('mNovaCat').value };
+    } else if (m === 'nao') {
+      p.regra = SEM_REGRA;
+    } else {
+      p.regra = '';
+    }
     if (mapa.edit) { p.linha = mapa.edit.linha; p.chave = mapa.edit.atividade; }
     function salvar() {
       chamar('salvarAtividade', [p], function (r) {
         vg.dados = null;
-        chamar('dadosMapa', [], function (d) { mapa.dados = d; limparMapa(); avisar('✓ ' + r.mensagem, 'ok'); });
+        chamar('dadosMapa', [], function (d) { mapa.dados = d; limparMapa(); avisar('✓ ' + r.mensagem + ' Para ver o cartão, toque em "← Mapa das atividades (cartões)" lá em cima; ou cadastre a próxima.', 'ok'); });
       }, el('mSalvar'), 'Salvando…');
     }
     var mudouStatus = !mapa.edit || mapa.edit.status !== p.status;
+    /* Regra nova: antes de criar, confere se já existe regra parecida (se existir, pode ligar a ela). */
+    function conferirRegra() {
+      if (!p.novaRegra) { salvar(); return; }
+      var outras = (mapa.dados.regras || []).filter(function (r) { return mapa.atuais.indexOf(r.codigo) === -1; })
+        .map(function (r) { return { rot: r.codigo + ' · ' + (r.regra || '(sem nome)'), txt: r.regra + ' ' + (r.combina || ''), det: r.combina, item: r }; });
+      checarParecidos(p.novaRegra.nome + ' ' + p.novaRegra.descricao, outras, 'regra', salvar, function (r) {
+        delete p.novaRegra;
+        p.regra = mapa.atuais.concat([r.codigo]).join(', ');
+        salvar();
+      });
+    }
     confirmarConcluido(mudouStatus ? p.status : '', function () {
-      if (mapa.edit) { salvar(); return; }
+      if (mapa.edit) { conferirRegra(); return; }
       var existentes = mapa.dados.itens.map(function (m) { return { rot: m.atividade, txt: m.atividade, det: [m.area, m.status].filter(Boolean).join(' · '), item: m }; });
-      checarParecidos(p.atividade, existentes, 'atividade', salvar, function (m) { editarMapa(m); avisar('Abri a atividade que já existe para você completar.', 'ok'); });
+      checarParecidos(p.atividade, existentes, 'atividade', conferirRegra, function (m) { editarMapa(m); avisar('Abri a atividade que já existe para você completar.', 'ok'); });
     });
   });
 
@@ -1028,6 +1231,7 @@
     pararDitado();
     regras.edit = null;
     ['rRegra', 'rCombina', 'rCategoria', 'rQuem', 'rOnde', 'rStatus'].forEach(function (id) { el(id).value = ''; });
+    if (el('rRegra')._nr) el('rRegra')._nr();
     el('rTitulo').textContent = 'Nova regra' + (regras.dados ? ' (' + regras.dados.proximo + ')' : '');
     el('rSub').textContent = 'Fale o nome da regra e a descrição (o que combina); escolha o resto. Código e data entram sozinhos.';
     el('regraForm').classList.remove('editando');
@@ -1036,7 +1240,7 @@
   }
   function editarRegra(it) {
     regras.edit = it;
-    el('rRegra').value = it.regra; el('rCombina').value = it.combina;
+    el('rRegra').value = it.regra; el('rCombina').value = it.combina; if (el('rRegra')._nr) el('rRegra')._nr();
     [['rCategoria', it.categoria], ['rQuem', it.quem], ['rOnde', it.onde], ['rStatus', it.status]].forEach(function (p) {
       garantirOpcao(el(p[0]), p[1]); el(p[0]).value = p[1];
     });
@@ -1078,7 +1282,7 @@
     function salvar() {
       chamar('salvarRegra', [p], function (r) {
         vg.dados = null;
-        chamar('dadosRegistro', [], function (d) { regras.dados = d; limparRegra(); avisar('✓ ' + r.mensagem, 'ok'); });
+        chamar('dadosRegistro', [], function (d) { regras.dados = d; limparRegra(); avisar('✓ ' + r.mensagem + ' Para ver o cartão, toque em "← Registro (cartões)" lá em cima; ou cadastre a próxima.', 'ok'); });
       }, el('rSalvar'), 'Salvando…');
     }
     var mudouStatus = !regras.edit || regras.edit.status !== p.status;
@@ -1123,6 +1327,11 @@
   });
   el('reuVoltar').addEventListener('click', function () { avisar(''); abrirAba('caixa'); });
   el('iniReuniao').addEventListener('click', function () { pararMic(); avisar(''); abrirReuniao(); });
+  el('reuFimInicio').addEventListener('click', function () { avisar(''); irRegistrar(); });
+  el('reuFimCaixa').addEventListener('click', function () { avisar(''); abrirAba('caixa'); });
+  document.querySelectorAll('[data-ir-aba]').forEach(function (b) {
+    b.addEventListener('click', function () { pararDitado(); avisar(''); abrirAba(b.getAttribute('data-ir-aba')); });
+  });
   el('opRegistrar').addEventListener('click', irRegistrar);
   el('opReuniao').addEventListener('click', function () { avisar(''); abrirReuniao(); });
   el('opVisao').addEventListener('click', function () { avisar(''); abrirAba('mapa'); });
@@ -1307,11 +1516,13 @@
   });
 
   /* ---------- 3 e 4: reunião ---------- */
-  function abrirReuniao() {
+  function abrirReuniao(comecarNaLinha) {
     mostrar('telaReuniao');
     if (!vg.dados) carregarPainel();
     el('reuItem').hidden = true; el('reuVazia').hidden = true;
     chamar('listarPendentes', [], function (itens) {
+      var i = comecarNaLinha ? itens.map(function (x) { return x.linha; }).indexOf(comecarNaLinha) : -1;
+      if (i > 0) itens = [itens[i]].concat(itens.slice(0, i), itens.slice(i + 1));
       est.pendentes = itens; est.idx = 0; est.pulados = 0; mostrarItem();
     });
   }
@@ -1388,13 +1599,21 @@
       campoTexto(f, 'tmHoje', 'Quem faz hoje', s.mapa.quem_faz_hoje);
       campoTexto(f, 'tmVai', 'Quem vai fazer', s.mapa.quem_vai_fazer);
       campoTexto(f, 'tmMuda', 'O que muda', s.mapa.o_que_muda);
-      campoTexto(f, 'tmRegra', 'Regra (cód.)', s.mapa.regra);
+      var lr = document.createElement('label'); lr.textContent = 'Regra que vale para esta atividade'; lr.htmlFor = 'tmRegra'; f.appendChild(lr);
+      var sr = document.createElement('select'); sr.id = 'tmRegra'; f.appendChild(sr);
+      [['', '⏳ Avaliar depois (fica "⚠ avaliar regra")'], [SEM_REGRA, '✔ Não precisa de regra']].concat(
+        ((vg.dados && vg.dados.regras) || []).map(function (r) { return [r.codigo, '🔗 ' + r.codigo + ' — ' + (r.regra || '(sem nome)')]; })
+      ).forEach(function (o) { var op1 = document.createElement('option'); op1.value = o[0]; op1.textContent = o[1]; sr.appendChild(op1); });
+      var sugCod = (String(s.mapa.regra || '').toUpperCase().match(/R\d+/) || [''])[0];
+      sr.value = sugCod && [].some.call(sr.options, function (o) { return o.value === sugCod; }) ? sugCod : '';
+      f.appendChild(novo('p', 'dica', 'Precisa de uma regra nova? Encaminhe e depois, no cartão da atividade (aba Mapa), toque em "➕ Criar regra nova".'));
       campoLista(f, 'tmOnde', 'Onde fica registrado', [''].concat(op.ondeMapa), s.mapa.onde_fica);
       campoLista(f, 'tmStatus', 'Como está', op.statusMapa, s.mapa.como_esta);
     } else if (k === 'registro') {
       info.textContent = '➜ Vira a regra ' + est.tri.proximoCodigo + ' na aba Registro, com a data de hoje.';
       campoLista(f, 'trCat', 'Categoria', op.categorias, s.registro.categoria);
       campoTexto(f, 'trRegra', 'Nome da regra (título curto)', s.registro.regra);
+      ajudaNomeRegra(el('trRegra'), {});
       campoTexto(f, 'trCombina', 'Descrição — o que combina', s.registro.o_que_combina, true);
       campoTexto(f, 'trQuem', 'Quem constrói', s.registro.quem_constroi);
       campoLista(f, 'trOnde', 'Onde fica registrada', op.ondeRegistro, s.registro.onde_fica);
@@ -1881,6 +2100,11 @@
     c.appendChild(topo);
     c.appendChild(novo('div', 'vg-texto', i.texto));
     c.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
+    if (i.linha && !vg.rev) {
+      var ir = novo('button', 'vg-acao pri', '▶ Encaminhar este item agora'); ir.type = 'button'; ir.style.marginTop = '10px';
+      ir.addEventListener('click', function () { abrirReuniao(i.linha); });
+      c.appendChild(ir);
+    }
     return c;
   }
 
@@ -2025,7 +2249,15 @@
   function formCriar(m, area, card) {
     area.appendChild(novo('div', 'vg-ptit', '➕ Criar regra nova para esta atividade'));
     area.appendChild(novo('p', 'dica', 'Ela entra no Registro como "A construir", com o próximo código, e já fica ligada a esta atividade.'));
-    var nome = campoTextoVoz(area, 'Nome da regra', false, '', 'Ex.: Treinamento por produto');
+    var nome = campoTextoVoz(area, 'Nome da regra', false, '', 'Ex.: Quem decide o desconto na renovação');
+    ajudaNomeRegra(nome, {
+      excluir: codigosDe(m.regra), rotuloUsar: 'Ligar a',
+      usar: function (r) {
+        chamar('ligarRegra', [{ quem: est.quem, linha: m.linha, chave: m.atividade, codigo: r.codigo, somar: true }], function (res) {
+          m.regra = res.regra; toast('✓ ' + res.mensagem + ' (sem criar regra repetida)'); trocarCartao(card, m);
+        });
+      }
+    });
     var desc = campoTextoVoz(area, 'Descrição (o que combina)', true, '', 'O que fica combinado: quem faz, quem decide, prazo…');
     var l = novo('label', '', 'Categoria'); area.appendChild(l);
     var cat = document.createElement('select'); preencher(cat, vg.dados.categorias, '', 'Escolha a categoria…'); area.appendChild(cat);
@@ -2196,6 +2428,7 @@
     area.appendChild(novo('div', 'vg-ptit', '✍ Nome e descrição da regra ' + r.codigo));
     area.appendChild(novo('p', 'dica', 'Fale ou digite. O nome é curto (como um título); a descrição diz o que fica combinado.'));
     var nome = campoTextoVoz(area, 'Nome da regra', false, r.regra, 'Ex.: Quem cobre a renovação quando a Vanice falta');
+    ajudaNomeRegra(nome, { excluir: [r.codigo] });
     var desc = campoTextoVoz(area, 'Descrição (o que combina)', true, r.combina, 'Quem faz, quem decide, prazo…');
     var ok = novo('button', 'primario', 'Salvar nome e descrição'); ok.type = 'button'; area.appendChild(ok);
     ok.addEventListener('click', function () {
@@ -2230,6 +2463,95 @@
       }, ok, 'Ligando…');
     });
   }
+
+  /* ---------- Nome da regra: janela de opções (começos prontos com exemplo) + "outro" livre + parecidas ---------- */
+  var MODELOS_REGRA = [
+    ['Quem decide', 'Quem decide o desconto na renovação'],
+    ['Quem faz', 'Quem faz a cotação de frota'],
+    ['Quem cobre', 'Quem cobre a renovação quando alguém falta'],
+    ['Prazo para', 'Prazo para responder uma cotação'],
+    ['Limite de', 'Limite de desconto sem chamar o sócio'],
+    ['Critério para', 'Critério para aceitar cliente novo'],
+    ['Como registrar', 'Como registrar um sinistro'],
+    ['Quando chamar o sócio', 'Quando chamar o sócio na negociação']
+  ];
+  function regrasConhecidas() {
+    return (vg.dados && vg.dados.regras) || (regras.dados && regras.dados.itens) || (mapa.dados && mapa.dados.regras) || [];
+  }
+  /* o: { excluir: [códigos] ou função, usar: function (regra), rotuloUsar: 'Usar' } */
+  function ajudaNomeRegra(input, o) {
+    o = o || {};
+    var box = novo('div', 'nr-ajuda');
+    box.appendChild(novo('div', 'nr-tit', '💡 Comece por um destes e complete falando ou digitando'));
+    var chips = novo('div', 'nr-chips');
+    var ex = novo('div', 'nr-ex', 'Ex.: ' + MODELOS_REGRA[0][1]);
+    MODELOS_REGRA.forEach(function (mdl) {
+      var b = novo('button', 'nr-chip', mdl[0] + '…'); b.type = 'button';
+      b.addEventListener('click', function () {
+        var resto = input.value.trim();
+        MODELOS_REGRA.forEach(function (x) { if (resto.toLowerCase().indexOf(x[0].toLowerCase()) === 0) resto = resto.slice(x[0].length).trim(); });
+        input.value = mdl[0] + ' ' + resto + (resto ? '' : '');
+        input.value = input.value.replace(/\s+$/, ' ');
+        ex.textContent = 'Ex.: ' + mdl[1];
+        input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+        atualizar();
+      });
+      b.addEventListener('mouseenter', function () { ex.textContent = 'Ex.: ' + mdl[1]; });
+      chips.appendChild(b);
+    });
+    var outro = novo('button', 'nr-chip outro', '✍ Outro: escrever do meu jeito'); outro.type = 'button';
+    outro.addEventListener('click', function () {
+      ex.textContent = 'Escreva ou fale o nome como preferir: um título curto do que fica combinado.';
+      input.focus(); atualizar();
+    });
+    chips.appendChild(outro);
+    box.appendChild(chips); box.appendChild(ex);
+    var longo = novo('div', 'nr-longo'); longo.hidden = true; box.appendChild(longo);
+    var par = novo('div', 'nr-par'); box.appendChild(par);
+    function atualizar() {
+      var t = input.value.trim();
+      var n = t ? t.split(/\s+/).length : 0;
+      longo.hidden = n <= 9;
+      longo.textContent = 'O nome ficou longo (' + n + ' palavras). Deixe só o título; o detalhe vai na Descrição.';
+      par.textContent = '';
+      if (palavras(t).length < 1) return;
+      var fora = typeof o.excluir === 'function' ? o.excluir() : (o.excluir || []);
+      var achadas = regrasConhecidas().filter(function (r) { return fora.indexOf(r.codigo) === -1; })
+        .map(function (r) { return { r: r, s: semelhanca(t, (r.regra || '') + ' ' + (r.combina || '')) }; })
+        .filter(function (x) { return x.s >= 0.5; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+      if (!achadas.length) return;
+      par.appendChild(novo('div', 'nr-tit', '⧉ Já existe regra parecida — confira para não repetir:'));
+      achadas.forEach(function (x) {
+        var d = novo(o.usar ? 'button' : 'div', 'dlg-item'); if (o.usar) d.type = 'button';
+        d.appendChild(novo('b', '', (o.usar ? (o.rotuloUsar || 'Usar') + ' ' : '') + x.r.codigo + ' · ' + (x.r.regra || '(sem nome)') + (o.usar ? ' ›' : '')));
+        if (x.r.combina) d.appendChild(document.createTextNode(x.r.combina.length > 120 ? x.r.combina.slice(0, 120) + '…' : x.r.combina));
+        if (o.usar) d.addEventListener('click', function () { o.usar(x.r); });
+        par.appendChild(d);
+      });
+    }
+    input.addEventListener('input', atualizar);
+    input._nr = atualizar;
+    var ancora = input.parentNode && input.parentNode.classList.contains('comvoz') ? input.parentNode : input;
+    ancora.parentNode.insertBefore(box, ancora.nextSibling);
+    atualizar();
+    return box;
+  }
+  /* Campos fixos: formulário do Registro e "Criar regra nova" no formulário do Mapa */
+  ajudaNomeRegra(el('rRegra'), {
+    excluir: function () { return regras.edit ? [regras.edit.codigo] : []; }, rotuloUsar: 'Abrir',
+    usar: function (r) {
+      var it = ((regras.dados && regras.dados.itens) || []).filter(function (x) { return x.codigo === r.codigo; })[0];
+      if (it) { editarRegra(it); avisar('Abri ' + r.codigo + ', que já existe: complete ou corrija em vez de criar outra.', 'ok'); }
+    }
+  });
+  ajudaNomeRegra(el('mNovaNome'), {
+    excluir: function () { return mapa.atuais || []; }, rotuloUsar: 'Ligar a',
+    usar: function (r) {
+      modoRegra('ligar'); garantirOpcao(el('mRegra'), r.codigo); el('mRegra').value = r.codigo;
+      el('mRegra').dispatchEvent(new Event('change'));
+      el('mNovaNome').value = ''; toast('Escolhida a regra ' + r.codigo + ', que já existe. Toque em Salvar.');
+    }
+  });
 </script>
 </body>
 </html>
