@@ -477,8 +477,8 @@
 <div class="toast" id="toast" hidden></div>
 <nav class="abas" id="abas" hidden>
   <button type="button" data-aba="telaRegistrar"><span>🎤</span>Caixa</button>
-  <button type="button" data-aba="telaMapa"><span>🗂️</span>Mapa</button>
-  <button type="button" data-aba="telaRegras"><span>📘</span>Registro</button>
+  <button type="button" data-aba="telaMapa" data-so-conduz><span>🗂️</span>Mapa</button>
+  <button type="button" data-aba="telaRegras" data-so-conduz><span>📘</span>Registro</button>
   <button type="button" data-aba="telaVisao"><span>📊</span>Geral</button>
 </nav>
 
@@ -570,8 +570,9 @@
   function mostrar(tela) {
     TELAS.forEach(function (t) { el(t).hidden = (t !== tela); });
     el('eu').hidden = !est.quem || tela === 'telaNome';
-    var abas = !!est.quem && conduz() && COM_ABAS.indexOf(tela) !== -1;
+    var abas = !!est.quem && COM_ABAS.indexOf(tela) !== -1;
     el('abas').hidden = !abas;
+    document.querySelectorAll('.abas button[data-so-conduz]').forEach(function (b) { b.hidden = !conduz(); });
     document.body.classList.toggle('comabas', abas);
     document.querySelectorAll('.abas button').forEach(function (b) { b.classList.toggle('ativa', b.getAttribute('data-aba') === tela); });
     if (tela === 'telaRegistrar') trilha(['1'], []);
@@ -1168,7 +1169,7 @@
 
   function abrirVisao() {
     mostrar('telaVisao');
-    el('vgVoltar').hidden = conduz();
+    el('vgVoltar').hidden = true;
     el('vgLista').textContent = 'Carregando…';
     chamar('painel', [], function (d) {
       vg.dados = d;
@@ -1358,8 +1359,7 @@
     });
     if (!cods.length && m.regra === SEM_REGRA) box.appendChild(novo('div', 'vg-semregra ok', '✔ Avaliada: esta atividade não precisa de regra.'));
     else if (!cods.length) box.appendChild(novo('div', 'vg-semregra', (m.regra ? 'Anotado na planilha: "' + m.regra + '". ' : '⚠ Ainda sem regra. ') +
-      (conduz() ? 'Escolha abaixo: ligar a uma regra, criar uma nova ou marcar que não precisa.' : 'Carla, Gabriel ou Henrique avaliam.')));
-    if (!conduz()) return box;
+      'Escolha abaixo: ligar a uma regra, criar uma nova ou marcar que não precisa.'));
 
     var acoes = novo('div', 'vg-acoes');
     var area = novo('div', 'vg-painel'); area.hidden = true;
