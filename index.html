@@ -36,6 +36,7 @@
   .secundario { background: #e5e7eb; color: #1c2430; }
   .mic { background: #1d4ed8; color: #fff; margin-bottom: 8px; }
   .mic.ouvindo { background: #b91c1c; }
+  .limpar { flex: 0 0 34%; }
   .linha { display: flex; gap: 10px; margin-top: 14px; }
   .voltar { all: unset; cursor: pointer; color: #1d4ed8; font-size: 14px; margin-bottom: 10px; display: inline-block; }
   .dica { font-size: 12.5px; color: #6b7280; margin: 8px 0 0; }
@@ -127,7 +128,10 @@
       <button type="button" class="mic" id="btnMic" hidden>🎤 Tocar para falar</button>
       <textarea id="fala" placeholder="Ex.: cliente perguntou quem cuida da renovação quando a Vanice está de férias e ninguém soube responder."></textarea>
       <p class="dica">Também dá para usar o microfone do teclado do celular.</p>
-      <div class="linha"><button type="button" class="primario" id="btnInterpretar">Organizar</button></div>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="btnLimpar">🗑 Limpar</button>
+        <button type="button" class="primario" id="btnInterpretar">Organizar</button>
+      </div>
     </div>
     <div class="card" id="reg2" hidden>
       <h2>Confira antes de gravar</h2>
@@ -393,6 +397,7 @@
     };
     rec.onend = function () {
       micParado();
+      if (limpando) { limpando = false; return; }
       if (!ouviu && !errou) avisar('Não ouvi nada. Toque em "Tocar para falar" e fale logo em seguida.');
       else if (ouviu) avisar('Pronto. Confira o texto e toque em Organizar (ou toque no microfone para falar mais).', 'ok');
     };
@@ -408,6 +413,16 @@
     });
   }
   function pararMic() { if (ouvindo && rec) rec.stop(); }
+
+  /* Limpar: apaga tudo da caixa de uma vez (e desliga o microfone, se estiver ouvindo). */
+  var limpando = false;
+  el('btnLimpar').addEventListener('click', function () {
+    if (ouvindo && rec) { limpando = true; try { rec.abort(); } catch (e) {} micParado(); }
+    base = ''; ouviu = false; errou = false;
+    el('fala').value = '';
+    avisar('Caixa limpa. Pode falar ou digitar de novo.', 'ok');
+    el('fala').focus();
+  });
   function novoRegistro() { el('fala').value = ''; el('reg1').hidden = false; el('reg2').hidden = true; trilha(['1'], []); }
 
   el('btnInterpretar').addEventListener('click', function () {
