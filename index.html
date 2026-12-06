@@ -1429,7 +1429,7 @@
     el('heroOla').innerHTML = '';
     el('heroOla').appendChild(document.createTextNode(ola + ', '));
     var em = document.createElement('em'); em.textContent = est.quem || ''; el('heroOla').appendChild(em);
-    var CORES_PESSOA = { Carla: '#e64980', Gabriel: '#1d63b8', Henrique: '#5a45b0', Isadora: '#b83280', Vanice: '#0b7f78' };
+    var CORES_PESSOA = { Carla: '#e64980', Fábio: '#c2570c', Gabriel: '#1d63b8', Henrique: '#5a45b0', Isadora: '#b83280', Vanice: '#0b7f78' };
     document.body.style.setProperty('--cor-pessoa', CORES_PESSOA[est.quem] || '#2d2d2d');
     var dt = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     el('heroData').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
@@ -2150,7 +2150,7 @@
   function cartaoCargo(c) {
     var card = novo('div', 'card vg-card');
     /* Cor de cada pessoa (a mesma da capa): faixa à esquerda, fundo suave e nome na cor */
-    var CORES_CARGO = { Carla: '#e64980', Gabriel: '#1d63b8', Henrique: '#5a45b0', Isadora: '#b83280', Vanice: '#0b7f78' };
+    var CORES_CARGO = { Carla: '#e64980', Fábio: '#c2570c', Gabriel: '#1d63b8', Henrique: '#5a45b0', Isadora: '#b83280', Vanice: '#0b7f78' };
     var corCargo = '';
     Object.keys(CORES_CARGO).forEach(function (n) { if (!corCargo && String(c.cargo || '').toLowerCase().indexOf(n.toLowerCase()) !== -1) corCargo = CORES_CARGO[n]; });
     if (corCargo) { card.style.borderLeft = '6px solid ' + corCargo; card.style.background = corCargo + '12'; }
