@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2d2d2d">
+<title>Registro por voz</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f3f4f6; color: #1c2430; font-size: 15px; }
+  main { max-width: 600px; margin: 0 auto; padding: 12px 14px 28px; }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0 10px; }
+  .marca { font-weight: 700; font-size: 16px; }
+  .marca small { display: block; font-weight: 500; font-size: 12px; color: #6b7280; }
+  .eu { font-size: 13px; color: #374151; text-align: right; }
+  .eu button { all: unset; color: #ea5a0c; cursor: pointer; text-decoration: underline; }
+
+  .trilha { display: flex; align-items: stretch; gap: 4px; margin-bottom: 14px; overflow-x: auto; }
+  .passo { flex: 1 1 0; min-width: 72px; background: #e5e7eb; color: #6b7280; border-radius: 10px; padding: 7px 6px; font-size: 11.5px; line-height: 1.25; text-align: center; }
+  .passo b { display: block; font-size: 12.5px; color: inherit; }
+  .passo.ativo { background: #c4520a; color: #fff; }
+  .passo.feito { background: #ffe4cc; color: #c4520a; }
+  .seta { align-self: center; color: #9ca3af; font-size: 12px; }
+
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .sub { margin: 0 0 12px; color: #6b7280; font-size: 13.5px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: #374151; }
+  label .ajuda { font-weight: 400; color: #6b7280; }
+  select, textarea, input { width: 100%; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #cbd2db; border-radius: 10px; background: #fff; color: inherit; }
+  textarea { min-height: 96px; resize: vertical; }
+  button { font: inherit; font-size: 15.5px; font-weight: 600; border: 0; border-radius: 12px; padding: 13px; width: 100%; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .primario { background: #c4520a; color: #fff; }
+  .secundario { background: #e5e7eb; color: #1c2430; }
+  .mic { background: #ea5a0c; color: #fff; margin-bottom: 8px; }
+  .mic.ouvindo { background: #f7631b; }
+  .limpar { flex: 0 0 38%; }
+  .centro { text-align: center; }
+  .centro textarea { text-align: left; }
+  .micbig { width: 132px; height: 132px; border-radius: 50%; padding: 0; margin: 8px auto 6px; display: block; background: #ea5a0c; color: #fff; box-shadow: 0 6px 18px rgba(247,99,27,.35); }
+  .micbig .icone { font-size: 56px; line-height: 1; }
+  .micbig.ouvindo { background: #f7631b; box-shadow: 0 0 0 10px rgba(247,99,27,.18); animation: pulso 1.2s infinite; }
+  @keyframes pulso { 50% { box-shadow: 0 0 0 18px rgba(247,99,27,.08); } }
+  .miclabel { font-weight: 700; font-size: 15px; margin-bottom: 12px; color: #ea5a0c; }
+  .miclabel.ouvindo { color: #f7631b; }
+  .nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nomes button { background: #f3f4f6; color: #1c2430; font-size: 17px; padding: 16px 8px; }
+  .feito { width: 64px; height: 64px; border-radius: 50%; background: #fff1e6; color: #c4520a; font-size: 36px; font-weight: 800; line-height: 64px; margin: 4px auto 8px; }
+  .enviado { background: #f9fafb; border-radius: 10px; padding: 12px; text-align: left; font-size: 15px; }
+  .centro-chips { justify-content: center; }
+  body.comabas main { padding-bottom: 90px; }
+  .abas { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; border-top: 1px solid #e5e7eb; box-shadow: 0 -2px 10px rgba(0,0,0,.06); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  .abas button { flex: 1; background: none; border-radius: 0; color: #6b7280; font-size: 12.5px; padding: 8px 4px 10px; }
+  .abas button span { display: block; font-size: 22px; }
+  .abas button.ativa { color: #c4520a; box-shadow: inset 0 3px 0 #c4520a; }
+  .chave { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: #1c2430; cursor: pointer; text-align: left; }
+  .chave input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chave .trilho { flex: 0 0 46px; height: 26px; border-radius: 999px; background: #d1d5db; position: relative; transition: background .2s; }
+  .chave .trilho::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .chave input:checked + .trilho { background: #f7631b; }
+  .chave input:checked + .trilho::after { left: 23px; }
+  .pautabtn { background: #fff1e6; color: #c4520a; font-size: 14px; padding: 11px; margin-bottom: 10px; }
+  .pautachip { background: #fff1e6; color: #c4520a; }
+  .pautaitem { border-left: 4px solid #f7631b; padding: 4px 0 4px 10px; margin-bottom: 10px; text-align: left; }
+  .pautaitem small { display: block; color: #6b7280; font-size: 12px; }
+  .comvoz { display: flex; gap: 8px; align-items: stretch; }
+  .comvoz textarea { flex: 1; min-height: 60px; }
+  .micmini { flex: 0 0 52px; width: 52px; padding: 0; background: #ea5a0c; color: #fff; font-size: 22px; }
+  .micmini.ouvindo { background: #f7631b; }
+  .marcar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .marcar button { width: auto; flex: 0 0 auto; background: #f3f4f6; color: #1c2430; font-size: 14px; padding: 9px 13px; border: 2px solid transparent; }
+  .marcar button.on { background: #fff1e6; border-color: #c4520a; color: #c4520a; }
+  .lista { margin-top: 10px; }
+  .lista button { display: block; text-align: left; background: #f9fafb; color: inherit; font-weight: 500; font-size: 14.5px; padding: 11px 12px; margin-bottom: 8px; border: 1px solid #eef0f3; }
+  .lista button small { display: block; color: #6b7280; font-size: 12.5px; font-weight: 400; margin-top: 3px; }
+  .lista button.sel { border-color: #c4520a; background: #fff7f0; }
+  .conta { font-size: 13px; color: #6b7280; font-weight: 500; }
+  .editando { background: #fffbeb; }
+  .mais { background: none; color: #ea5a0c; font-weight: 600; font-size: 14px; padding: 10px; }
+  .linha { display: flex; gap: 10px; margin-top: 14px; }
+  .voltar { all: unset; cursor: pointer; color: #ea5a0c; font-size: 14px; margin-bottom: 10px; display: inline-block; }
+  .dica { font-size: 12.5px; color: #6b7280; margin: 8px 0 0; }
+
+  .opcao { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; margin-bottom: 10px; color: inherit; font-weight: 400; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .opcao strong { display: block; font-size: 16px; margin-bottom: 3px; }
+  .opcao span { color: #6b7280; font-size: 13px; }
+  .opcao .selo { float: right; background: #fff1e6; color: #c4520a; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+  .opcao:disabled { background: #f9fafb; }
+
+  .aviso { border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .erro { background: #fff1e6; color: #c4520a; }
+  .ok { background: #fff1e6; color: #c4520a; }
+
+  .item { border-left: 4px solid #f7631b; padding: 2px 0 2px 12px; margin-bottom: 12px; }
+  .item .meta { font-size: 12.5px; color: #6b7280; margin-bottom: 4px; }
+  .item .texto { font-size: 16px; }
+  .sugestao { background: #fff7f0; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+  .sugestao b { color: #c4520a; }
+  .destinos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .destinos button { background: #f3f4f6; color: #1c2430; font-size: 13.5px; padding: 11px 8px; border: 2px solid transparent; }
+  .destinos button.escolhido { border-color: #c4520a; background: #fff1e6; }
+  .destinos button .ia { display: block; font-size: 11px; color: #ea5a0c; font-weight: 600; }
+  .para-onde { background: #fff7f0; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 12px 0 2px; color: #c4520a; }
+  .progresso { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+
+  .numeros { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .grande { font-size: 32px; font-weight: 800; color: #c4520a; line-height: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: #f3f4f6; border-radius: 999px; padding: 5px 10px; font-size: 13px; }
+  .chip b { margin-left: 4px; }
+
+  /* ---------- Identidade da marca (cores do site oficial: laranja #FC4513, grafite #2D2D2D / #56565A) ---------- */
+  body { background: #f4f4f5; color: #2d2d2d; }
+  .topo { background: #2d2d2d; color: #fff; margin: -12px -14px 14px; padding: 14px 16px 13px; border-radius: 0 0 18px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .marca { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+  .marca svg { height: 26px; width: auto; display: block; }
+  .marca-nome { font-size: 22px; font-weight: 800; letter-spacing: .14em; color: #fff; border-bottom: 3px solid #FC4513; line-height: 1.1; padding-bottom: 2px; text-transform: uppercase; }
+  .marca .sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.3); }
+  .marca small { color: #c9c9cc; font-size: 11.5px; }
+  .eu { color: #fff; }
+  .eu button { color: #ffb27a; }
+  .primario { background: #f7631b; color: #fff; box-shadow: 0 3px 10px rgba(247,99,27,.28); }
+  .primario:active { background: #c4520a; }
+  .mic, .micmini { background: #f7631b; }
+  .mic.ouvindo, .micmini.ouvindo { background: #2d2d2d; }
+  .micbig { background: #f7631b; box-shadow: 0 6px 20px rgba(247,99,27,.4); }
+  .micbig.ouvindo { background: #2d2d2d; box-shadow: 0 0 0 10px rgba(247,99,27,.25); animation: pulsoMarca 1.2s infinite; }
+  @keyframes pulsoMarca { 50% { box-shadow: 0 0 0 18px rgba(247,99,27,.1); } }
+  .miclabel { color: #c4520a; }
+  .miclabel.ouvindo { color: #2d2d2d; }
+  .abas button.ativa { color: #f7631b; box-shadow: inset 0 3px 0 #f7631b; }
+  .marcar button.on { background: #fff1e6; border-color: #f7631b; color: #c4520a; }
+  .lista button.sel { border-color: #f7631b; background: #fff7f0; }
+  .mais, .voltar { color: #c4520a; }
+  .passo.ativo { background: #2d2d2d; }
+  .passo.feito { background: #ffe4cc; color: #c4520a; }
+  .feito { background: #fff1e6; color: #f7631b; }
+  .grande { color: #f7631b; }
+  .destinos button.escolhido { border-color: #f7631b; background: #fff1e6; }
+  .para-onde { background: #fff7f0; color: #c4520a; }
+  .pautabtn, .pautachip, .opcao .selo { background: #ececee; color: #2d2d2d; }
+  .pautaitem, .item { border-left-color: #f7631b; }
+  .card { border-top: 3px solid transparent; }
+  #reg1 { border-top-color: #f7631b; }
+
+  /* Para onde vai: Caixa de entrada ou Reunião semanal */
+  .destino-titulo { text-align: left; font-size: 13px; font-weight: 700; color: #56565a; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
+  .destino { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dest { background: #f4f4f5; color: #2d2d2d; border: 2px solid transparent; text-align: left; padding: 11px 10px; font-weight: 400; line-height: 1.25; }
+  .dest .dico { display: block; margin-bottom: 3px; color: #f7631b; }
+  .dest .dico svg { width: 24px; height: 24px; }
+  .dest b { display: block; font-size: 14.5px; }
+  .dest small { display: block; font-size: 12px; color: #6b6b70; margin-top: 2px; }
+  .dest.on { background: #fff1e6; border-color: #f7631b; }
+  .dest.on b { color: #c4520a; }
+  .dest.on::after { content: '✓ escolhido'; display: block; font-size: 11.5px; font-weight: 700; color: #f7631b; margin-top: 5px; }
+  #destDica { text-align: left; color: #c4520a; }
+
+  /* Laranja da marca mais evidente (sem vermelho) */
+  .primario, .micbig, .mic, .micmini { background: linear-gradient(135deg, #ff8a1f 0%, #f7631b 100%); }
+  .primario:active { background: #e85a10; }
+  .micbig { box-shadow: 0 6px 20px rgba(255,122,26,.42); }
+  .miclabel, .mais, .voltar, .vg-editar, .vg-dica { color: #ea5a0c; }
+  .erro { background: #fff1e6; color: #c4520a; }
+  .vg-tag.cod { background: linear-gradient(135deg, #ff8a1f, #f7631b); }
+
+  /* Atalhos Reunião da semana e Visão geral */
+  .atalhos { display: grid; gap: 10px; margin-top: 4px; }
+  .atalho { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; color: #2d2d2d; border: 1px solid #ececee; border-left: 5px solid #f7631b; border-radius: 14px; padding: 14px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); font-weight: 400; }
+  .atalho .aic { flex: 0 0 46px; height: 46px; border-radius: 12px; background: #fff1e6; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .atalho .atx { flex: 1; min-width: 0; }
+  .atalho b { display: block; font-size: 16px; }
+  .atalho small { display: block; color: #6b6b70; font-size: 13px; margin-top: 2px; }
+  .atalho .seta2 { font-size: 26px; color: #f7631b; font-weight: 300; line-height: 1; }
+  .atalho .selo2 { background: #f7631b; color: #fff; font-weight: 800; font-size: 13px; min-width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 7px; }
+  .atalho:active { background: #fff7f0; }
+
+  /* Visão geral */
+  .vg-topo { border-top-color: #f7631b; }
+  .vg-num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 4px 0 12px; }
+  .vg-q { background: #f4f4f5; border: 2px solid transparent; border-radius: 12px; padding: 8px 1px 7px; text-align: center; font-weight: 400; color: #56565a; position: relative; }
+  .vg-q b { display: block; font-size: 20px; color: #f7631b; line-height: 1.1; }
+  .vg-q span { display: block; font-size: 10.5px; line-height: 1.15; }
+  .vg-q::after { content: 'ver ▾'; display: block; font-size: 10.5px; color: #a1a1a6; margin-top: 2px; }
+  .vg-q.on { background: linear-gradient(135deg, #ff8a1f 0%, #f7631b 100%); color: #fff; box-shadow: 0 4px 12px rgba(247,99,27,.35); }
+  .vg-q.on b { color: #fff; }
+  .vg-q.on::after { content: 'mostrando'; color: #fff3e8; font-weight: 700; }
+  .vg-q:active { transform: scale(.97); }
+  .vg-foco { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #2d2d2d; color: #fff; border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .vg-foco button { width: auto; flex: 0 0 auto; background: rgba(255,255,255,.14); color: #fff; font-size: 12.5px; padding: 6px 10px; border-radius: 999px; }
+  .vg-cx { border-left-color: #56565a; }
+  .vg-cx.pauta { border-left-color: #f7631b; }
+  .vg-cx .vg-texto { font-size: 15.5px; margin: 6px 0 4px; }
+  .vg-cx small { color: #6b6b70; font-size: 12.5px; }
+  .vg-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #ececee; border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+  .vg-modo button { background: none; color: #56565a; padding: 10px; border-radius: 10px; }
+  .vg-modo button.on { background: #2d2d2d; color: #fff; }
+  .vg-filtros { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 8px; }
+  .vg-filtros button { width: auto; flex: 0 0 auto; background: #f4f4f5; color: #2d2d2d; font-size: 13px; padding: 7px 11px; border-radius: 999px; border: 1.5px solid transparent; white-space: nowrap; }
+  .vg-filtros button.on { background: #fff1e6; border-color: #f7631b; color: #c4520a; }
+  .vg-card { border-top: 0; border-left: 4px solid #f7631b; padding: 14px 14px 12px; }
+  .vg-card h3 { font-size: 16.5px; margin: 6px 0 10px; line-height: 1.3; }
+  .vg-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .vg-tag { background: #f4f4f5; color: #56565a; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 3px 9px; }
+  .vg-tag.st { background: #2d2d2d; color: #fff; }
+  .vg-tag.cod { background: #f7631b; color: #fff; }
+  .vg-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .vg-campo span { display: block; font-size: 11.5px; color: #6b6b70; }
+  .vg-campo b { font-weight: 600; font-size: 14px; }
+  .vg-campo b.vazio { color: #b0b0b4; font-weight: 400; }
+  .vg-regra { display: block; text-align: left; background: #fff7f0; border: 1px solid #ffd8bf; color: #2d2d2d; font-weight: 400; padding: 10px 12px; margin-top: 10px; }
+  .vg-cod { display: block; font-weight: 800; color: #c4520a; font-size: 13px; margin-bottom: 2px; }
+  .vg-rtxt { display: block; font-size: 14px; }
+  .vg-dica { display: block; color: #c4520a; font-size: 12px; margin-top: 4px; font-weight: 600; }
+  .vg-rmais { display: grid; gap: 8px; background: #fffaf5; border-radius: 0 0 10px 10px; padding: 10px 12px; margin-top: -4px; }
+  .vg-semregra { margin-top: 10px; background: #f4f4f5; border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #56565a; }
+  .vg-status { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e2e5; }
+  .vg-status label { margin: 0; flex: 0 0 auto; }
+  .vg-status select { flex: 1; padding: 8px; font-size: 15px; }
+  .vg-ok { flex: 0 0 auto; font-size: 12.5px; color: #ea5a0c; font-weight: 700; min-width: 0; }
+  .vg-editar { background: none; color: #c4520a; font-size: 14px; padding: 8px 0 0; text-align: left; }
+  .vg-ligadas { margin-top: 10px; }
+  .vg-lrot { display: block; font-size: 12px; color: #6b6b70; margin-bottom: 6px; }
+  .vg-chipat { display: block; text-align: left; background: #f4f4f5; color: #2d2d2d; font-size: 13.5px; font-weight: 500; padding: 8px 10px; margin-bottom: 6px; }
+  #vgConta { margin: 4px 4px 8px; }
+  /* regra e andamento dentro do cartão */
+  .vg-rbloco { margin-top: 12px; border: 1px solid #ffd8bf; border-radius: 12px; background: #fffaf5; padding: 10px 12px; }
+  .vg-rtit { display: block; font-size: 11.5px; font-weight: 700; color: #c4520a; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+  div.vg-regra { margin-top: 6px; background: #fff; border: 1px solid #ffd8bf; border-radius: 10px; padding: 9px 11px; }
+  .vg-rnome { display: block; font-size: 14.5px; font-weight: 600; margin-bottom: 3px; }
+  .vg-desc { display: block; font-size: 13.5px; color: #3f3f44; }
+  .vg-rotulo { display: block; font-size: 11px; color: #6b6b70; margin-top: 6px; }
+  .vg-selo { display: inline-block; background: #fff1e6; color: #c4520a; border: 1px solid #f7631b; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-top: 6px; }
+  .vg-semregra.ok { background: #fff1e6; color: #c4520a; }
+  .vg-acoes { display: grid; gap: 6px; margin-top: 8px; }
+  .vg-acao { background: #fff; color: #2d2d2d; border: 1.5px solid #ffd8bf; text-align: left; font-size: 14px; font-weight: 600; padding: 10px 12px; }
+  .vg-acao:active { background: #fff1e6; }
+  .vg-acao.pri { background: #fff7f0; color: #c4520a; border-color: #f7a46b; font-weight: 700; }
+  .vg-painel { margin-top: 8px; background: #fff; border: 1.5px solid #f7631b; border-radius: 12px; padding: 10px 12px; }
+  .vg-ptit { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .vg-painel select, .vg-painel input, .vg-painel textarea { font-size: 15px; }
+  .vg-prev { background: #fff7f0; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #3f3f44; margin-top: 6px; }
+  .vg-prev:empty { display: none; }
+  button.vg-selo { width: auto; display: inline-block; cursor: pointer; padding: 5px 10px; font-size: 12.5px; }
+  .vg-irregra { width: auto; display: inline-block; background: none; color: #c4520a; font-size: 13px; font-weight: 700; padding: 6px 0 0; }
+  .vg-tagbtn { width: auto; cursor: pointer; font-size: 12px; padding: 4px 10px; }
+  .vg-tagbtn:active { background: #ffe4cc; }
+  .vg-proxtopo { background: #fff1e6; border-left: 3px solid #f7631b; margin-top: 10px; }
+  .vg-clica { cursor: pointer; }
+  .vg-clica:active { background: #fff1e6; }
+  @keyframes vgPisca { 0%, 100% { box-shadow: 0 0 0 0 rgba(247,99,27,0); } 30% { box-shadow: 0 0 0 4px rgba(247,99,27,.55); } }
+  .vg-pisca { animation: vgPisca 1.2s ease 2; }
+  .vg-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-top: 8px; font-weight: 500; }
+  .vg-check input { width: auto; }
+  .vg-tag.av { background: #fff1e6; color: #c4520a; border: 1px solid #f7631b; }
+  .vg-and { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e2e5; }
+  .vg-prox { background: #f4f4f5; border-radius: 10px; padding: 8px 10px; font-size: 14px; margin-top: 6px; }
+  .vg-prox span { display: block; font-size: 11.5px; color: #6b6b70; margin-bottom: 2px; }
+  .vg-prox b { font-weight: 600; }
+  .vg-prox b.vazio { color: #a1a1a6; font-weight: 400; }
+  .vg-and .vg-status { border-top: 0; padding-top: 0; margin-top: 4px; }
+  .vg-quando { display: block; font-size: 11.5px; color: #8a8a8f; margin-top: 4px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #2d2d2d; color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 90vw; text-align: center; }
+  /* ================= v12 · Página inicial da marca ================= */
+  body { background: #f6f3f0; }
+  body.inicio .topo { border-radius: 0; box-shadow: none; margin-bottom: 0; background: #2d2d2d; }
+  .hero { position: relative; margin: 0 -14px; height: 214px; overflow: hidden; border-radius: 0 0 30px 30px; box-shadow: 0 14px 30px -12px rgba(45,45,45,.55); }
+  .hero-arte { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-txt { position: relative; padding: 18px 22px 0; color: #fff; }
+  .hero-selo { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ffb27a; background: rgba(247,99,27,.16); border: 1px solid rgba(255,138,31,.45); border-radius: 999px; padding: 4px 10px; }
+  .hero-txt h1 { font-size: 30px; line-height: 1.08; margin: 12px 0 6px; font-weight: 800; letter-spacing: -.02em; max-width: 72%; }
+  .hero-txt h1 em { font-style: normal; background: linear-gradient(135deg, #ffb04a, #f7631b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-txt p { margin: 0; font-size: 13.5px; color: #d8d8dc; }
+  #reg1 { position: relative; margin-top: -62px; border-top: 0; border-radius: 22px; padding-top: 8px; box-shadow: 0 10px 30px -8px rgba(45,45,45,.28), 0 2px 6px rgba(0,0,0,.05); }
+  #reg1 h2 { font-size: 19px; margin-top: 4px; }
+  #reg1 .micbig { width: 118px; height: 118px; margin-top: -2px; border: 6px solid #fff; box-shadow: 0 0 0 2px #ffd8bf, 0 12px 28px rgba(247,99,27,.5); }
+  #reg1 .micbig .icone { font-size: 48px; }
+  #reg3 { margin-top: -62px; position: relative; border-radius: 22px; }
+  .secao-tit { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 22px 4px 10px; }
+  .secao-tit span { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #2d2d2d; position: relative; padding-left: 14px; }
+  .secao-tit span::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: 5px; border-radius: 3px; background: linear-gradient(#ffb04a, #f7631b); }
+  .secao-tit small { font-size: 11.5px; color: #8a8a8f; text-align: right; }
+  .abas-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ac { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: #fff; color: #2d2d2d; border-radius: 20px; padding: 14px 14px 13px; font-weight: 400; min-height: 150px; box-shadow: 0 6px 18px -8px rgba(45,45,45,.25), 0 1px 3px rgba(0,0,0,.05); border: 1px solid #f1ebe6; }
+  .ac::after { content: ''; position: absolute; right: -34px; top: -34px; width: 96px; height: 96px; border-radius: 50%; border: 12px solid #fff1e6; }
+  .ac:active { transform: scale(.98); }
+  .ac-ico { position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -4px rgba(247,99,27,.6); }
+  .ac-ico svg, .ni svg, .aba-ico svg { width: 22px; height: 22px; }
+  .ac-num { position: relative; z-index: 1; font-size: 32px; font-weight: 800; line-height: 1; margin: 12px 0 2px; color: #2d2d2d; letter-spacing: -.02em; }
+  .ac b { display: block; font-size: 15px; line-height: 1.2; }
+  .ac small { display: block; font-size: 12px; color: #77777c; margin-top: 2px; line-height: 1.25; }
+  .ac-ir { margin-top: auto; padding-top: 9px; font-size: 12px; font-weight: 700; color: #ea5a0c; }
+  .ac.destaque { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 14px; padding: 18px 16px; color: #fff; border: 0;
+    background: radial-gradient(circle at 92% 10%, rgba(255,176,74,.55), transparent 45%), linear-gradient(135deg, #ff8a1f 0%, #f7631b 55%, #e2540f 100%); box-shadow: 0 14px 28px -10px rgba(247,99,27,.65); }
+  .ac.destaque::after { border-color: rgba(255,255,255,.16); right: -20px; top: -40px; width: 130px; height: 130px; border-width: 16px; }
+  .ac.destaque::before { content: ''; position: absolute; right: 40px; bottom: -50px; width: 90px; height: 90px; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); }
+  .ac.destaque .ac-ico { background: #fff; color: #f7631b; width: 52px; height: 52px; border-radius: 16px; flex: 0 0 52px; box-shadow: 0 8px 18px -6px rgba(0,0,0,.35); }
+  .ac.destaque .ac-ico svg { width: 28px; height: 28px; }
+  .ac.destaque .ac-meio { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .ac.destaque b { font-size: 18px; }
+  .ac.destaque small { color: #fff3e8; font-size: 12.5px; }
+  .ac.destaque .ac-num { color: #fff; font-size: 44px; margin: 0; position: relative; z-index: 1; }
+  .ac.destaque .ac-ir { color: #fff; background: rgba(45,45,45,.25); border-radius: 999px; padding: 5px 10px; display: inline-block; margin-top: 8px; }
+  .ac.escuro { background: linear-gradient(150deg, #3a3a40, #2d2d2d); color: #fff; border: 0; }
+  .ac.escuro::after { border-color: rgba(247,99,27,.25); }
+  .ac.escuro .ac-num { color: #ff9a3c; }
+  .ac.escuro small { color: #c9c9cc; }
+  .ac.escuro .ac-ir { color: #ffb27a; }
+  .ac-alerta { position: relative; z-index: 1; display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; color: #c4520a; background: #fff1e6; border-radius: 999px; padding: 2px 8px; }
+  .ac.escuro .ac-alerta { background: rgba(247,99,27,.22); color: #ffb27a; }
+
+  /* Página inicial no modelo da tela da reunião (cartão, progresso, "Para onde vai?" com o nome das abas) */
+  .ini-prog { text-align: left; }
+  .m-regra-modo button { text-align: left; font-size: 13.5px; line-height: 1.25; }
+  #mRegraLigar select, #mRegraNova select { margin-top: 6px; }
+  #mRegraDica:empty { display: none; }
+  .ini-abas { margin-top: 12px; border-top: 3px solid #f7631b; }
+  .ini-grade button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 12px 10px; min-height: 92px; background: #f4f4f5; }
+  .ini-grade button b { font-size: 14.5px; line-height: 1.2; }
+  .ini-grade button .ia { color: #c4520a; font-size: 11.5px; line-height: 1.25; }
+  .ini-grade button:first-child, .ini-grade button:nth-child(2) { grid-column: 1 / -1; min-height: 0; }
+  .ini-ico { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; box-shadow: 0 3px 8px -2px rgba(247,99,27,.5); }
+  .ini-ico svg { width: 18px; height: 18px; }
+  .ini-grade button.escolhido { background: #fff1e6; }
+  .ini-grade button:active { background: #ffe4cc; }
+
+  /* barra de baixo com 6 abas */
+  .abas { background: rgba(255,255,255,.97); backdrop-filter: blur(8px); border-top: 0; box-shadow: 0 -6px 20px rgba(45,45,45,.1); }
+  .abas button { font-size: 10.5px; padding: 8px 1px 9px; color: #8a8a8f; font-weight: 600; letter-spacing: -.01em; }
+  .abas button .ni { display: flex; justify-content: center; margin: 0 auto 3px; width: 34px; height: 26px; border-radius: 9px; align-items: center; }
+  .abas button .ni svg { width: 20px; height: 20px; }
+  .abas button.ativa { color: #f7631b; box-shadow: none; }
+  .abas button.ativa .ni { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; box-shadow: 0 4px 10px -2px rgba(247,99,27,.55); }
+
+  /* cabeçalho de cada aba */
+  .aba-cab { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; background: linear-gradient(140deg, #3a3a40 0%, #2d2d2d 60%, #232326 100%); color: #fff; border-radius: 20px; padding: 16px; margin-bottom: 10px; box-shadow: 0 10px 24px -12px rgba(45,45,45,.6); }
+  .aba-cab::after { content: ''; position: absolute; right: -30px; top: -40px; width: 120px; height: 120px; border-radius: 50%; border: 14px solid rgba(247,99,27,.35); }
+  .aba-ico { position: relative; z-index: 1; flex: 0 0 48px; height: 48px; border-radius: 15px; background: linear-gradient(135deg, #ff8a1f, #f7631b); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 6px 16px -4px rgba(247,99,27,.7); }
+  .aba-tx { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .aba-tx small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #ffb27a; font-weight: 700; }
+  .aba-tx h2 { font-size: 20px; margin: 2px 0 3px; color: #fff; }
+  .aba-tx p { margin: 0; font-size: 12.5px; color: #c9c9cc; line-height: 1.3; }
+  .aba-n { position: relative; z-index: 1; font-size: 34px; font-weight: 800; color: #ff9a3c; }
+  .aba-botoes { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .aba-botoes button { padding: 12px 8px; font-size: 14.5px; }
+  .vg-sub { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .vg-sub:empty { display: none; }
+  .vg-sub button { width: auto; flex: 0 0 auto; background: #f4f4f5; color: #2d2d2d; font-size: 13px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid transparent; }
+  .vg-sub button.on { background: #2d2d2d; color: #fff; }
+  .vg-sub button b { color: #f7631b; margin-left: 4px; }
+  .vg-sub button.on b { color: #ff9a3c; }
+  .vg-novo { margin-bottom: 12px; }
+
+  /* revisar um por um */
+  .rev-topo { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .rev-topo b { font-size: 14px; }
+  .rev-barra { height: 8px; background: #f1ebe6; border-radius: 999px; margin: 8px 0 2px; overflow: hidden; }
+  .rev-barra i { display: block; height: 100%; background: linear-gradient(90deg, #ffb04a, #f7631b); border-radius: 999px; transition: width .3s; }
+  .rev-botoes { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin: 4px 0 8px; }
+  .rev-sair { background: none; color: #77777c; font-size: 13.5px; padding: 8px; }
+
+  /* Por cargo e Projetos */
+  .cg-campo { border-top: 1px dashed #ece6e1; padding: 9px 0 4px; }
+  .cg-campo:first-of-type { border-top: 0; }
+  .cg-rot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: #6b6b70; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .cg-rot button { width: auto; background: none; color: #ea5a0c; font-size: 12.5px; padding: 2px 0; text-transform: none; letter-spacing: 0; }
+  .cg-val { font-size: 14px; white-space: pre-wrap; margin-top: 3px; }
+  .cg-val.vazio { color: #b0b0b4; }
+  .cg-conf { margin-top: 10px; background: #f4f4f5; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  .cg-conf b { color: #2d2d2d; }
+  .cg-conf small { display: block; color: #77777c; margin-top: 3px; }
+  .cg-meu { background: #fff1e6; color: #c4520a; }
+  .vg-tag.meu { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; }
+
+  /* diálogo de confirmação */
+  .dlg-fundo { position: fixed; inset: 0; z-index: 80; background: rgba(28,28,31,.55); backdrop-filter: blur(3px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+  .dlg { background: #fff; width: 100%; max-width: 480px; border-radius: 24px; padding: 20px 18px 16px; box-shadow: 0 20px 50px rgba(0,0,0,.35); animation: dlgSobe .22s ease; max-height: 88vh; overflow-y: auto; }
+  @keyframes dlgSobe { from { transform: translateY(30px); opacity: 0; } }
+  .dlg-ico { width: 46px; height: 46px; border-radius: 14px; background: #fff1e6; color: #f7631b; font-size: 24px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .dlg h3 { margin: 0 0 6px; font-size: 18px; }
+  .dlg p { margin: 0 0 10px; color: #56565a; font-size: 14px; line-height: 1.4; }
+  .dlg-lista { display: grid; gap: 6px; margin-bottom: 10px; }
+  .dlg-lista:empty { display: none; }
+  .dlg-item { background: #fff7f0; border: 1.5px solid #ffd8bf; border-radius: 12px; padding: 9px 11px; text-align: left; color: #2d2d2d; font-weight: 400; font-size: 13.5px; }
+  .dlg-item b { display: block; color: #c4520a; font-size: 13px; }
+  .dlg-botoes { display: grid; gap: 8px; }
+  /* ===== Cores da marca dominantes em todas as páginas (sem verde, azul ou vermelho) ===== */
+  .ok { background: #fff1e6; color: #c4520a; border-left: 4px solid #f7631b; }
+  .sugestao { background: #2d2d2d; color: #f1f1f2; border-left: 4px solid #f7631b; }
+  .sugestao b { color: #ff9a3c; }
+  .destinos button .ia { color: #ea5a0c; }
+  .vg-ok { color: #ea5a0c; }
+  .vg-semregra.ok { background: #fff1e6; color: #c4520a; border-left: 0; }
+  .card { border-top: 3px solid #f7631b; }
+  .vg-card { border-top: 0; }
+  #reg1, #reg3 { border-top: 0; }
+  .progresso { color: #c4520a; font-weight: 700; }
+  .item { border-left-color: #f7631b; }
+  .lista button { border-left: 3px solid #ffd8bf; }
+  .lista button.sel { border-left-color: #f7631b; }
+  select:focus, textarea:focus, input:focus { outline: 2px solid #f7631b; outline-offset: 0; border-color: #f7631b; }
+  .secundario { background: #ececee; color: #2d2d2d; }
+  .voltar { font-weight: 700; }
+  .vg-foco { background: #2d2d2d; border-left: 4px solid #f7631b; }
+  .conta { color: #56565a; }
+  /* ===== Layout da marca dominante em todas as telas: grafite + laranja ===== */
+  body { background: linear-gradient(180deg, #2d2d2d 0, #2d2d2d 150px, #fbeadb 150px, #fff4ec 100%); background-attachment: scroll; }
+  body.inicio { background: linear-gradient(180deg, #2d2d2d 0, #2d2d2d 300px, #fbeadb 300px, #fff4ec 100%); }
+  .topo { border-bottom: 4px solid #f7631b; border-radius: 0 0 18px 18px; }
+  body.inicio .topo { border-bottom: 0; }
+  .aba-cab { border-bottom: 4px solid #f7631b; }
+  .card { box-shadow: 0 8px 22px -12px rgba(196,82,10,.45), 0 1px 3px rgba(0,0,0,.05); }
+  .card h2 { color: #2d2d2d; }
+  label { color: #2d2d2d; }
+  label::before { content: ''; display: inline-block; width: 4px; height: 12px; border-radius: 2px; background: #f7631b; margin-right: 6px; vertical-align: -1px; }
+  .vg-check::before, .vg-status label::before { display: none; }
+  select, textarea, input { border-color: #f3c9ad; background: #fffcfa; }
+  .vg-filtros button, .vg-sub button { background: #fff1e6; color: #c4520a; }
+  .vg-filtros button.on, .vg-sub button.on { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; border-color: transparent; }
+  .vg-sub button.on b { color: #2d2d2d; }
+  .vg-tag { background: #fff1e6; color: #c4520a; }
+  .vg-tag.st { background: #2d2d2d; color: #ffb27a; }
+  .destinos button, .dest, .ini-grade button, .marcar button, .nomes button { background: #fff1e6; color: #2d2d2d; border-color: #ffd8bf; }
+  .nomes button { border: 2px solid #ffd8bf; font-weight: 700; }
+  .nomes button:active { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; }
+  .destinos button.escolhido, .dest.on, .ini-grade button.escolhido { background: #ffe0c7; border-color: #f7631b; }
+  .lista button { background: #fff7f0; border-color: #ffe4cc; }
+  .secundario { background: #2d2d2d; color: #fff; }
+  .secundario:active { background: #3a3a40; }
+  .rev-topo { border-left: 4px solid #f7631b; }
+  .vg-card { border-left-width: 5px; }
+  .abas { background: #2d2d2d; box-shadow: 0 -6px 20px rgba(0,0,0,.25); border-top: 3px solid #f7631b; }
+  .abas button { color: #c9c9cc; }
+  .abas button.ativa { color: #ffb27a; }
+  .voltar { color: #ffb27a; }
+  .toast { background: linear-gradient(135deg, #ff8a1f, #f7631b); }
+  .dlg { border-top: 5px solid #f7631b; }
+  /* ===== Layout leve (pedido 05/12): fundo claro e neutro, laranja só como destaque ===== */
+  html, body { background-color: #fff; }
+  body { min-height: 100vh; background: #fff linear-gradient(180deg, #2d2d2d 0, #2d2d2d 96px, #fff 96px) no-repeat; }
+  body.inicio { background: #fff linear-gradient(180deg, #2d2d2d 0, #2d2d2d 60px, #fff 60px) no-repeat; }
+  /* Fundo branco: cartões separados por contorno fino em vez de sombra pesada */
+  .card { border: 1px solid #ececee; box-shadow: 0 2px 10px -6px rgba(45,45,45,.18); }
+  /* Saudação: fundo liso na cor de cada pessoa */
+  .hero { background: var(--cor-pessoa, #2d2d2d); box-shadow: none; transition: background .3s; }
+  .hero-arte { display: none; }
+  .hero-selo { color: #fff; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
+  .hero-txt h1 em { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-color: rgba(255,255,255,.55); }
+  .hero-txt p { color: rgba(255,255,255,.88); }
+  /* Foto da pessoa (do WhatsApp) no canto superior direito, junto do nome e do "trocar". */
+  .eu:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+  .eu-foto { width: 38px; height: 38px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; background: rgba(255,255,255,.14) center 22% / cover no-repeat; border: 2px solid rgba(255,255,255,.75); }
+  .eu-tx { text-align: right; line-height: 1.25; }
+  .eu-foto { cursor: pointer; }
+  /* Botões "Quem é você?": a foto redonda junto ao nome (quem não tem foto fica com 👤) */
+  .nomes button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 10px 12px; text-align: left; }
+  .nome-foto { width: 42px; height: 42px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; background: #f1f1f3 center 22% / cover no-repeat; border: 2px solid #e2e2e5; }
+  .topo { border-bottom: 2px solid #f7631b; }
+  .aba-cab { border-bottom: 0; }
+  .card { border-top: 0; box-shadow: 0 4px 14px -8px rgba(45,45,45,.25), 0 1px 2px rgba(0,0,0,.04); }
+  label::before { display: none; }
+  select, textarea, input { border-color: #dcdcdf; background: #fff; }
+  .vg-filtros button, .vg-sub button, .vg-tag { background: #fff; color: #56565a; border: 1px solid #e2e2e5; }
+  .vg-filtros button.on, .vg-sub button.on { background: #2d2d2d; color: #fff; border-color: #2d2d2d; }
+  .vg-sub button.on b { color: #ffb27a; }
+  .destinos button, .dest, .ini-grade button, .marcar button, .nomes button { background: #fff; color: #2d2d2d; border-color: #e2e2e5; }
+  .nomes button { border: 1.5px solid #e2e2e5; }
+  .destinos button.escolhido, .dest.on, .ini-grade button.escolhido { background: #fff7f0; border-color: #f7a46b; }
+  .lista button { background: #fff; border-color: #e7e7ea; border-left: 3px solid #e7e7ea; }
+  .lista button.sel { border-left-color: #f7631b; }
+  .secundario { background: #ececee; color: #2d2d2d; }
+  .secundario:active { background: #dedee1; }
+  .abas { border-top: 0; box-shadow: 0 -4px 14px rgba(0,0,0,.15); }
+  .item { border-left-color: #e2e2e5; }
+  .ok { background: #f4f4f5; color: #2d2d2d; border-left: 3px solid #f7a46b; }
+  .vg-card { border-left-width: 3px; }
+  .rev-topo { border-left: 3px solid #f7a46b; }
+  .dlg { border-top: 3px solid #f7631b; }
+  .falta { outline: 2px solid #d92d20 !important; outline-offset: 2px; border-radius: 10px; }
+  .falta-msg { color: #b42318; background: #fdecec; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 6px 10px; margin-top: 6px; }
+  .aviso-acao { display: block; width: 100%; margin-top: 8px; background: #fff; color: #166534; border: 1px solid #a7d8b5; font-size: 14px; font-weight: 700; padding: 9px; border-radius: 10px; }
+  .aviso.erro .aviso-acao { color: #b42318; border-color: #f3b4ae; }
+  .pauta-dest { margin-top: 10px; background: #fff7f0; border: 1px solid #ffd8bf; border-radius: 12px; padding: 10px 12px; text-align: left; }
+  .pauta-dest-tit { font-weight: 800; color: #c4520a; font-size: 14px; margin-bottom: 8px; }
+  .pauta-dest-vazia { margin: 0; font-size: 13px; color: #56565a; }
+  .pauta-dest .vg-acao { width: 100%; margin-top: 4px; }
+  .reu-secao { margin: 16px 2px 8px; }
+  .reu-secao b { display: block; color: #2d2d2d; font-size: 15px; }
+  .reu-secao small { color: #6b6b70; font-size: 12.5px; }
+  .reu-dec { border-left-color: #22a052 !important; }
+  .reu-dec-txt { margin: 6px 0 4px; font-size: 14.5px; }
+  .abas button { font-size: 10.5px; }
+  /* Cada símbolo da barra de baixo com a sua cor (sem vermelho/verde, que ficam para erro/sucesso) */
+  .abas button[data-aba="inicio"]   { --c: #ff8a3d; } /* laranja da marca — a porta de entrada */
+  .abas button[data-aba="caixa"]    { --c: #4dabf7; } /* azul — entrada, recebimento */
+  .abas button[data-aba="reuniao"]  { --c: #9775fa; } /* roxo — encontro e decisão */
+  .abas button[data-aba="mapa"]     { --c: #22c3b0; } /* verde-petróleo — caminho, território */
+  .abas button[data-aba="regras"]   { --c: #d9a066; } /* marrom-dourado — papel, regra, arquivo */
+  .abas button[data-aba="cargo"]    { --c: #f783ac; } /* rosa — pessoas */
+  .abas button[data-aba="projetos"] { --c: #ffd43b; } /* amarelo-ouro — meta, conquista */
+  body.inicio .abas button { --c: #ff8a3d; } /* na primeira página todos os símbolos em laranja da marca */
+  .abas button .ni { color: var(--c, #c9c9cc); }
+  .abas button.ativa { color: var(--c, #ffb27a); }
+  .abas button.ativa .ni { background: var(--c, #f7631b); color: #2d2d2d; box-shadow: 0 4px 12px -3px var(--c, rgba(247,99,27,.55)); }
+  /* Projetos */
+  .pj-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .pj-acoes[hidden] { display: none; }
+  .pj-ligado { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #56565a; }
+  .pj-cod { width: auto; background: #fff; color: #c4520a; border: 1px solid #f7a46b; border-radius: 999px; font-size: 12.5px; font-weight: 700; padding: 5px 10px; }
+  .pj-cod.txt { color: #2d2d2d; border-color: #dcdcdf; font-weight: 600; }
+  .vg-tag.pj-vencido { background: #fdecec; color: #b42318; border-color: #f3b4ae; font-weight: 700; }
+  .pj-atrasado { border-left-color: #d92d20 !important; }
+  .pj-hist { margin-top: 10px; font-size: 13px; }
+  .pj-hist summary { cursor: pointer; color: #56565a; font-weight: 700; padding: 6px 0; }
+  .pj-hitem { border-left: 2px solid #e2e2e5; padding: 4px 0 6px 10px; margin: 4px 0; }
+  .pj-hitem small { color: #8a8a90; display: block; }
+  input[type=date] { width: 100%; }
+  .link-sutil { background: none; color: #c4520a; font-weight: 700; font-size: 14px; margin-top: 10px; padding: 8px; width: 100%; }
+  /* Janela de opções do nome da regra */
+  .nr-ajuda { background: #fafafa; border: 1px solid #e7e7ea; border-radius: 12px; padding: 9px 10px; margin-top: 6px; text-align: left; }
+  .nr-tit { font-size: 12px; font-weight: 700; color: #56565a; margin-bottom: 6px; }
+  .nr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nr-chip { width: auto; flex: 0 0 auto; background: #fff; color: #2d2d2d; border: 1px solid #dcdcdf; border-radius: 999px; font-size: 13px; font-weight: 600; padding: 7px 11px; }
+  .nr-chip:active { background: linear-gradient(135deg, #ff8a1f, #f7631b); color: #fff; }
+  .nr-chip.outro { background: #fff; color: #c4520a; border: 1px dashed #f7a46b; }
+  .nr-ex { font-size: 12.5px; color: #56565a; margin-top: 7px; font-style: italic; }
+  .nr-longo { font-size: 12.5px; color: #b42318; margin-top: 6px; font-weight: 600; }
+  .nr-par { margin-top: 6px; display: grid; gap: 6px; }
+  .nr-par:empty { display: none; }
+  /* Cores de sinal (exceção combinada): verde = deu certo; vermelho = erro ou alerta que precisa de atenção */
+  .aviso.ok { background: #e7f6ec; color: #166534; border-left: 4px solid #22a052; }
+  .aviso.erro { background: #fdecec; color: #b42318; border-left: 4px solid #d92d20; }
+  .vg-ok { color: #16803c; }
+  .vg-semregra.ok { background: #e7f6ec; color: #166534; }
+  .feito { background: #e7f6ec; color: #16803c; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <div class="marca">
+      <span class="marca-nome" id="marcaNome">Empresa 1</span>
+      <span class="sep"></span>
+      <div>Registro por voz<small>Ferramenta de Gestão</small></div>
+    </div>
+    <input type="file" id="inFoto" accept="image/*" hidden>
+    <div class="eu" id="eu" hidden><span class="eu-foto" id="euFoto" role="button" tabindex="0" title="Toque para pôr ou trocar a sua foto">👤</span><span class="eu-tx"><span id="euNome"></span><br><button type="button" id="btnTrocar">trocar</button></span></div>
+  </div>
+
+  <div id="aviso" class="aviso" hidden></div>
+
+  <!-- Quem é você -->
+  <section id="telaNome" hidden>
+    <div class="aba-cab"><span class="aba-ico" data-ico="cargo"></span><div class="aba-tx"><small>Ferramenta de Gestão <span class="nome-empresa">Empresa 1</span></small><h2>Bem-vinda, bem-vindo</h2><p>Registro por voz da equipe: Caixa de entrada, Mapa, Registro, Por cargo e Projetos.</p></div></div>
+    <div class="card">
+      <h2>Quem é você?</h2>
+      <p class="sub">Toque no seu nome. O celular lembra nas próximas vezes.</p>
+      <div class="nomes" id="nomesBotoes"></div>
+      <select id="selNome" hidden></select>
+      <button type="button" id="btnEntrar" hidden></button>
+    </div>
+  </section>
+
+  <!-- Mais opções (reunião e visão geral) -->
+  <section id="telaMenu" hidden>
+    <button type="button" class="voltar" id="btnVoltarFalar">← Voltar para registrar</button>
+    <p class="sub" id="saudacao"></p>
+    <button type="button" class="opcao" id="opRegistrar">
+      <strong>🎤 Registrar algo que apareceu</strong>
+      <span>Uma descoberta, pendência, demanda, ideia ou vez em que a liderança foi chamada. Vai para a Caixa de entrada.</span>
+    </button>
+    <button type="button" class="opcao" id="opReuniao">
+      <span class="selo" id="seloPendentes" hidden></span>
+      <strong>🗂️ Reunião da semana</strong>
+      <span id="descReuniao">Passar cada item da Caixa de entrada para a aba certa: Mapa, Registro ou Por cargo.</span>
+    </button>
+    <button type="button" class="opcao" id="opVisao">
+      <strong>📊 Visão geral</strong>
+      <span>Como estão as regras e as atividades, e atualizar o andamento.</span>
+    </button>
+  </section>
+
+  <!-- 1 e 2: Registrar -->
+  <section id="telaRegistrar" hidden>
+    <div class="hero" id="hero">
+      <div class="hero-txt">
+        <span class="hero-selo">● Ferramenta de Gestão <span class="nome-empresa">Empresa 1</span></span>
+        <h1 id="heroOla">Olá!</h1>
+        <p id="heroData"></p>
+      </div>
+    </div>
+    <div class="card centro" id="reg1">
+      <h2 id="pergunta">O que aconteceu?</h2>
+      <p class="sub">Toque no microfone e conte como contaria para uma colega.</p>
+      <button type="button" class="micbig" id="btnMic" hidden><span class="icone">🎤</span></button>
+      <div class="miclabel" id="micTexto">Toque para falar</div>
+      <textarea id="fala" placeholder="O que você falar aparece aqui. Também dá para digitar."></textarea>
+      <div class="destino-titulo">Para onde vai?</div>
+      <div class="destino">
+        <button type="button" class="dest on" id="destCaixa" aria-pressed="true"><span class="dico" data-ic="caixa"></span><b>Caixa de entrada</b><small>Fica guardado e é organizado depois</small></button>
+        <button type="button" class="dest" id="destReuniao" aria-pressed="false"><span class="dico" data-ic="reuniao"></span><b>Reunião semanal</b><small>Entra na pauta da próxima reunião</small></button>
+      </div>
+      <input type="checkbox" id="chkReuniao" hidden>
+      <p class="dica" id="destDica" hidden>Marquei <b>Reunião semanal</b> porque você falou em reunião ou pauta. Se não for, toque em Caixa de entrada.</p>
+      <div class="pauta-dest" id="pautaDest" hidden></div>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="btnLimpar">🗑 Limpar</button>
+        <button type="button" class="primario" id="btnInterpretar">Enviar ✓</button>
+      </div>
+    </div>
+    <div class="card centro" id="reg3" hidden>
+      <div class="feito">✓</div>
+      <h2 id="envTitulo">Enviado!</h2>
+      <p class="sub" id="envSub">Ficou guardado na Caixa de entrada e vai ser visto na reunião da semana.</p>
+      <div class="enviado" id="envTexto"></div>
+      <div class="chips centro-chips"><span class="chip" id="envTipo"></span><span class="chip" id="envAssunto"></span><span class="chip pautachip" id="envReuniao" hidden>📅 Pauta da reunião</span></div>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="btnDesfazer">↩ Desfazer</button>
+        <button type="button" class="primario" id="btnOutro">🎤 Registrar outro</button>
+      </div>
+      <button type="button" class="link-sutil" id="btnVerCaixa">Ver na Caixa de entrada →</button>
+    </div>
+    <button type="button" class="pautabtn" id="btnPauta" hidden></button>
+    <div class="card" id="listaPauta" hidden></div>
+    <div class="card ini-abas" hidden>
+      <div class="progresso" id="iniProg" hidden></div>
+      <div class="destinos ini-grade" id="abasGrade"></div>
+      <div class="linha">
+        <button type="button" class="primario" id="iniReuniao">▶ Revisar a Caixa na reunião semanal</button>
+      </div>
+    </div>
+    <div class="card" id="reg2" hidden>
+      <h2>Confira antes de gravar</h2>
+      <p class="sub">Ajuste o que precisar. Vai virar uma linha na <b>Caixa de entrada</b> e será triado na reunião.</p>
+      <label for="oQue">O que apareceu</label>
+      <textarea id="oQue"></textarea>
+      <label for="tipo">Tipo</label>
+      <select id="tipo"></select>
+      <label for="assunto">Assunto</label>
+      <select id="assunto"></select>
+      <label for="destinoReg">Para onde vai <span class="ajuda">— normalmente "A decidir"; a reunião decide</span></label>
+      <select id="destinoReg"></select>
+      <label for="obs">Já encaminhado? <span class="ajuda">(opcional)</span></label>
+      <input id="obs" type="text">
+      <p class="dica" id="custoReg"></p>
+      <div class="linha">
+        <button type="button" class="secundario" id="btnRefazer">Refazer</button>
+        <button type="button" class="primario" id="btnGravar">Gravar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mapa das atividades (preenchimento manual) -->
+  <section id="telaMapa" hidden>
+    <button type="button" class="voltar" data-ir-aba="mapa">← Mapa das atividades (cartões)</button>
+    <div class="aba-cab"><span class="aba-ico" data-ico="mapa"></span><div class="aba-tx"><small>Aba da planilha · cadastrar e editar</small><h2>Mapa das atividades</h2><p>Atividade, quem faz, o que muda, a regra que vale e como está.</p></div></div>
+    <div class="card" id="mapaForm">
+      <h2 id="mapaTitulo">Nova atividade</h2>
+      <p class="sub" id="mapaSub">Preencha e toque em Salvar. Para mudar uma que já existe, toque nela na lista abaixo.</p>
+      <label for="mAtividade">Atividade</label>
+      <div class="comvoz"><textarea id="mAtividade" rows="2" placeholder="Ex.: Conferir os pagamentos toda segunda"></textarea><button type="button" class="micmini" data-ditar="mAtividade">🎤</button></div>
+      <label for="mArea">Área</label>
+      <select id="mArea"></select>
+      <label>Quem faz <span class="ajuda">— pode marcar mais de um</span></label>
+      <div class="marcar" id="mQuem"></div>
+      <label for="mQuemVai">Quem vai fazer <span class="ajuda">— opcional</span></label>
+      <div class="comvoz"><input type="text" id="mQuemVai" placeholder="Ex.: Ana"><button type="button" class="micmini" data-ditar="mQuemVai">🎤</button></div>
+      <label for="mMuda">O que muda <span class="ajuda">— opcional</span></label>
+      <div class="comvoz"><textarea id="mMuda" rows="2" placeholder="Ex.: Passa a ser feito toda segunda"></textarea><button type="button" class="micmini" data-ditar="mMuda">🎤</button></div>
+      <label>Regra que vale para esta atividade <span class="ajuda">— fica na coluna "Regra (cód.)" do Mapa</span></label>
+      <div class="destinos m-regra-modo" id="mRegraModo">
+        <button type="button" data-rm="ligar">🔗 Ligar a uma regra que já existe</button>
+        <button type="button" data-rm="nova">➕ Criar regra nova</button>
+        <button type="button" data-rm="nao">✔ Não precisa de regra</button>
+        <button type="button" data-rm="depois">⏳ Avaliar depois</button>
+      </div>
+      <div class="vg-painel" id="mRegraLigar" hidden>
+        <div class="vg-prev" id="mRegraAtuais"></div>
+        <select id="mRegra"></select>
+        <div class="vg-prev" id="mRegraPrev"></div>
+      </div>
+      <div class="vg-painel" id="mRegraNova" hidden>
+        <p class="dica" id="mNovaInfo"></p>
+        <label for="mNovaNome">Nome da regra</label>
+        <div class="comvoz"><input type="text" id="mNovaNome" placeholder="Ex.: Quem aprova um desconto"><button type="button" class="micmini" data-ditar="mNovaNome">🎤</button></div>
+        <label for="mNovaDesc">Descrição <span class="ajuda">— o que combina</span></label>
+        <div class="comvoz"><textarea id="mNovaDesc" rows="3" placeholder="Quem faz, quem decide, prazo, valor…"></textarea><button type="button" class="micmini" data-ditar="mNovaDesc">🎤</button></div>
+        <label for="mNovaCat">Categoria</label>
+        <select id="mNovaCat"></select>
+      </div>
+      <p class="dica" id="mRegraDica"></p>
+      <label for="mOnde">Onde fica o registro <span class="ajuda">— opcional por enquanto</span></label>
+      <select id="mOnde"></select>
+      <label for="mStatus">Como está</label>
+      <select id="mStatus"></select>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="mLimpar">🗑 Limpar</button>
+        <button type="button" class="primario" id="mSalvar">Salvar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Atividades <span class="conta" id="mConta"></span></h2>
+      <input type="search" id="mBusca" placeholder="🔎 Procurar atividade…">
+      <div class="lista" id="mLista"></div>
+    </div>
+  </section>
+
+  <!-- Registro (regras) -->
+  <section id="telaRegras" hidden>
+    <button type="button" class="voltar" data-ir-aba="regras">← Registro (cartões)</button>
+    <div class="aba-cab"><span class="aba-ico" data-ico="regras"></span><div class="aba-tx"><small>Aba da planilha · cadastrar e editar</small><h2>Registro</h2><p>As regras combinadas: nome, descrição, quem constrói e status.</p></div></div>
+    <div class="card" id="regraForm">
+      <h2 id="rTitulo">Nova regra</h2>
+      <p class="sub" id="rSub">Fale o nome da regra e a descrição (o que combina); escolha o resto. Código e data entram sozinhos.</p>
+      <label for="rRegra">Nome da regra</label>
+      <div class="comvoz"><textarea id="rRegra" rows="2" placeholder="Toque no 🎤 e fale a regra"></textarea><button type="button" class="micmini" data-ditar="rRegra">🎤</button></div>
+      <label for="rCombina">Descrição <span class="ajuda">— o que combina</span></label>
+      <div class="comvoz"><textarea id="rCombina" rows="3" placeholder="Toque no 🎤 e fale o que fica combinado"></textarea><button type="button" class="micmini" data-ditar="rCombina">🎤</button></div>
+      <label for="rCategoria">Categoria</label>
+      <select id="rCategoria"></select>
+      <label for="rQuem">Quem constrói</label>
+      <select id="rQuem"></select>
+      <label for="rOnde">Onde fica</label>
+      <select id="rOnde"></select>
+      <label for="rStatus">Status</label>
+      <select id="rStatus"></select>
+      <div class="linha">
+        <button type="button" class="secundario limpar" id="rLimpar">🗑 Limpar</button>
+        <button type="button" class="primario" id="rSalvar">Salvar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Regras <span class="conta" id="rConta"></span></h2>
+      <input type="search" id="rBusca" placeholder="🔎 Procurar regra…">
+      <div class="lista" id="rLista"></div>
+    </div>
+  </section>
+
+  <!-- 3 e 4: Reunião -->
+  <section id="telaReuniao" hidden>
+    <button type="button" class="voltar" id="reuVoltar">← Reunião semanal (pauta e decisões)</button>
+    <div class="aba-cab">
+      <span class="aba-ico" data-ico="caixa"></span>
+      <div class="aba-tx"><small>Reunião semanal · revisar um por um</small><h2>Caixa de entrada</h2><p>Cada item vai para a aba certa: Mapa, Registro, Por cargo ou vira projeto.</p></div>
+    </div>
+    <div class="card" id="reuVazia" hidden>
+      <h2 id="reuFimTitulo">Caixa de entrada em dia ✅</h2>
+      <p class="sub" id="reuFimTexto">Não há itens esperando triagem.</p>
+      <div class="linha">
+        <button type="button" class="secundario" id="reuFimInicio">🏠 Início</button>
+        <button type="button" class="primario" id="reuFimCaixa">Ver o que foi decidido</button>
+      </div>
+    </div>
+    <div class="card" id="reuItem" hidden>
+      <div class="progresso" id="progresso"></div>
+      <div class="item">
+        <div class="meta" id="itemMeta"></div>
+        <div class="texto" id="itemTexto"></div>
+      </div>
+      <div class="sugestao" id="sugestao"></div>
+      <label>Para onde vai?</label>
+      <div class="destinos" id="destinos"></div>
+      <div id="formDestino"></div>
+      <p class="dica" id="custoTri"></p>
+      <div class="linha">
+        <button type="button" class="secundario" id="btnPular">Deixar para a próxima</button>
+        <button type="button" class="primario" id="btnConfirmar" disabled>Confirmar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visão geral -->
+  <section id="telaVisao" hidden>
+    <button type="button" class="voltar" data-voltar id="vgVoltar">← Início</button>
+    <div class="aba-cab" id="abaCab">
+      <span class="aba-ico" id="abaIco"></span>
+      <div class="aba-tx"><small>Aba da planilha</small><h2 id="abaNome">Mapa das atividades</h2><p id="abaDesc"></p></div>
+      <b class="aba-n" id="abaN">–</b>
+    </div>
+    <div class="aba-botoes">
+      <button type="button" class="primario" id="btnRevisar">▶ Revisar um por um</button>
+      <button type="button" class="secundario" id="btnNovoItem">➕ Novo</button>
+    </div>
+    <div class="card vg-topo">
+      <div class="vg-sub" id="vgSub"></div>
+      <div class="vg-num" hidden>
+        <button type="button" class="vg-q" data-foco="caixa"><b id="vgCaixa">–</b><span>na Caixa</span></button>
+        <button type="button" class="vg-q on" data-foco="mapa"><b id="vgAtiv">–</b><span>atividades</span></button>
+        <button type="button" class="vg-q" data-foco="regras"><b id="vgRegras">–</b><span>regras</span></button>
+        <button type="button" class="vg-q" data-foco="semregra"><b id="vgSemRegra">–</b><span>avaliar regra</span></button>
+        <button type="button" class="vg-q" data-foco="descrever"><b id="vgDescrever">–</b><span>a descrever</span></button>
+      </div>
+      <input type="search" id="vgBusca" placeholder="🔎 Procurar atividade, regra, nome…">
+      <div class="vg-filtros" id="vgStatus"></div>
+      <select id="vgGrupo"></select>
+    </div>
+    <div class="vg-foco" id="vgFoco" hidden><span id="vgFocoTxt"></span><button type="button" id="vgTudo" hidden>✕ Ver todas</button></div>
+    <div class="vg-novo" id="vgNovo" hidden></div>
+    <p class="conta" id="vgConta"></p>
+    <div id="vgRev" hidden></div>
+    <div id="vgLista"></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<div class="dlg-fundo" id="dlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTit">
+    <div class="dlg-ico" id="dlgIco">⚠</div>
+    <h3 id="dlgTit"></h3>
+    <p id="dlgTxt"></p>
+    <div id="dlgLista" class="dlg-lista"></div>
+    <div id="dlgBotoes" class="dlg-botoes"></div>
+  </div>
+</div>
+<nav class="abas" id="abas" hidden>
+  <button type="button" data-aba="inicio"><span class="ni" data-ico="inicio"></span>Início</button>
+  <button type="button" data-aba="caixa"><span class="ni" data-ico="caixa"></span>Caixa</button>
+  <button type="button" data-aba="reuniao"><span class="ni" data-ico="reuniao"></span>Reunião</button>
+  <button type="button" data-aba="mapa"><span class="ni" data-ico="mapa"></span>Mapa</button>
+  <button type="button" data-aba="regras"><span class="ni" data-ico="regras"></span>Registro</button>
+  <button type="button" data-aba="cargo"><span class="ni" data-ico="cargo"></span>Por cargo</button>
+  <button type="button" data-aba="projetos"><span class="ni" data-ico="projetos"></span>Projetos</button>
+</nav>
+
+<script>
+  var el = function (id) { return document.getElementById(id); };
+  (function migrarChaves() {
+    try {
+      ['quem', 'senha', 'fotos', 'api'].forEach(function (k) {
+        var nova = 'app.registroVoz.' + k;
+        if (localStorage.getItem(nova)) return;
+        for (var i = 0; i < localStorage.length; i++) {
+          var c = localStorage.key(i);
+          if (c !== nova && /\.registroVoz\./.test(c) && c.slice(-(k.length + 1)) === '.' + k) { localStorage.setItem(nova, localStorage.getItem(c)); break; }
+        }
+      });
+    } catch (e) {}
+  })();
+  var CHAVE_QUEM = 'app.registroVoz.quem';
+  var TELAS = ['telaNome', 'telaMenu', 'telaRegistrar', 'telaReuniao', 'telaVisao', 'telaMapa', 'telaRegras'];
+  var COM_ABAS = ['telaRegistrar', 'telaMapa', 'telaRegras', 'telaVisao', 'telaReuniao'];
+  var NOMES_DESTINO = {
+    mapa: 'Mapa das atividades', registro: 'Registro (regra)', cargo: 'Por cargo', projeto: '🚀 Vira projeto',
+    resolvida: 'Resolvida na hora', descartada: 'Descartada', aberto: '⏸ Fica em aberto'
+  };
+  var ROTULO_CAIXA = {
+    'Vira atividade (Mapa)': 'mapa', 'Vira regra (Registro)': 'registro', 'Vira escopo/cargo (Por cargo)': 'cargo',
+    'Vira projeto (Projetos)': 'projeto', 'Resolvida na hora': 'resolvida', 'Descartada': 'descartada'
+  };
+  /* Ícones de linha (traço laranja/branco) usados nos cartões, cabeçalhos e barra de baixo. */
+  var ICONES = {
+    inicio: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+    caixa: '<path d="M3 13.5h5l1.6 2.6h4.8l1.6-2.6h5"/><path d="M5.2 5.5h13.6L21 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19v-5.5z"/>',
+    mapa: '<path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/>',
+    regras: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/>',
+    cargo: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.5a5.5 5.5 0 0 1 3 5.5"/>',
+    projetos: '<path d="M5 21V4"/><path d="M5 4.5h11.5l-2 4 2 4H5"/>',
+    reuniao: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2.2 2.2 4.8-4.8"/>'
+  };
+  function icone(nome) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[nome] || '') + '</svg>';
+  }
+  document.querySelectorAll('.dico[data-ic]').forEach(function (s) { s.innerHTML = icone(s.getAttribute('data-ic')); });
+  var ABAS_APP = {
+    caixa: { nome: 'Caixa de entrada', desc: 'O que a equipe registrou e ainda espera a reunião semanal.', unid: ['item esperando', 'itens esperando'], novo: '🎤 Registrar' },
+    reuniao: { nome: 'Reunião semanal', desc: 'Pauta acumulada, condução item por item e o que já foi decidido.', unid: ['item para a reunião', 'itens para a reunião'], novo: '🎤 Pôr na pauta' },
+    mapa: { nome: 'Mapa das atividades', desc: 'Cada atividade: quem faz, o que muda, a regra que vale e como está.', unid: ['atividade', 'atividades'], novo: '➕ Nova atividade' },
+    regras: { nome: 'Registro', desc: 'As regras combinadas: nome, descrição, quem constrói e status.', unid: ['regra', 'regras'], novo: '➕ Nova regra' },
+    cargo: { nome: 'Por cargo', desc: 'O que é de cada pessoa, o que decide e como está o desenvolvimento.', unid: ['cargo', 'cargos'], novo: '' },
+    projetos: { nome: 'Projetos', desc: 'Assuntos grandes da gestão: responsável, status, prazo, próximo passo e o que está ligado.', unid: ['projeto', 'projetos'], novo: '➕ Novo projeto' }
+  };
+  var est = { cfg: null, quem: '', pendentes: [], idx: 0, tri: null, destino: '', visao: null };
+
+  /* ---------- utilidades ---------- */
+  function avisar(texto, tipo, botao) {
+    var a = el('aviso');
+    if (!texto) { a.hidden = true; return; }
+    a.textContent = texto;
+    a.className = 'aviso ' + (tipo || 'erro');
+    if (botao) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'aviso-acao'; b.textContent = botao.rotulo;
+      b.addEventListener('click', function () { a.hidden = true; botao.acao(); });
+      a.appendChild(b);
+    }
+    a.hidden = false;
+    a.scrollIntoView({ block: 'nearest' });
+  }
+  /* Abre a aba em cartões já filtrada pelo item que acabou de ser salvo. */
+  function verCartao(modo, termo) {
+    abrirAba(modo);
+    el('vgBusca').value = String(termo || '').slice(0, 60);
+    if (vg.dados) desenharVisao();
+    window.scrollTo(0, 0);
+  }
+  /* Campo obrigatório vazio: leva a pessoa até ele, contorna em vermelho e diz o que falta logo abaixo. */
+  function faltou(id, texto) { return faltouEm(el(id), texto); }
+  function faltouEm(c, texto) {
+    if (!c) { avisar(texto); return; }
+    document.querySelectorAll('.falta-msg').forEach(function (m) { m.remove(); });
+    var alvo = c.parentNode && c.parentNode.classList.contains('comvoz') ? c.parentNode : c;
+    var msg = novo('div', 'falta-msg', '⚠ ' + texto);
+    alvo.parentNode.insertBefore(msg, alvo.nextSibling);
+    c.classList.add('falta');
+    var limpar = function () { c.classList.remove('falta'); msg.remove(); };
+    c.addEventListener('input', limpar, { once: true }); c.addEventListener('change', limpar, { once: true }); c.addEventListener('click', limpar, { once: true });
+    alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (c.focus && c.tagName !== 'DIV') setTimeout(function () { try { c.focus({ preventScroll: true }); } catch (e) {} }, 350);
+  }
+  function ocupado(botao, sim, texto) {
+    if (!botao) return;
+    if (sim) { botao.dataset.texto = botao.textContent; botao.textContent = texto || 'Aguarde…'; botao.disabled = true; }
+    else { botao.textContent = botao.dataset.texto || botao.textContent; botao.disabled = false; }
+  }
+  /* Dentro do Google usa google.script.run; fora (site próprio, com microfone liberado) usa a API do script. */
+  var NO_GOOGLE = !!(window.google && google.script && google.script.run);
+  var CHAVE_SENHA = 'app.registroVoz.senha';
+  var CHAVE_API = 'app.registroVoz.api';
+  (function guardarAcesso() {
+    var m = location.hash.match(/k=([^&]+)/);
+    var u = location.hash.match(/u=([^&]+)/);
+    try {
+      if (m) localStorage.setItem(CHAVE_SENHA, decodeURIComponent(m[1]));
+      if (u) {
+        var v = decodeURIComponent(u[1]);
+        if (!/^https:/.test(v)) v = 'https://script.google.com/macros/s/' + v + '/exec';
+        localStorage.setItem(CHAVE_API, v);
+      }
+    } catch (e) {}
+    if (m || u) history.replaceState(null, '', location.pathname + location.search);
+  })();
+  var API_URL = (function () { try { return localStorage.getItem(CHAVE_API) || ''; } catch (e) { return ''; } })();
+  function senha() { try { return localStorage.getItem(CHAVE_SENHA) || ''; } catch (e) { return ''; } }
+  function chamarApi(funcao, args, ok, falha) {
+    if (!API_URL) { falha(new Error('Abra o link de acesso que você recebeu (ele liga o app à planilha da equipe).')); return; }
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ senha: senha(), funcao: funcao, args: args || [] })
+    }).then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.ok) ok(r.resultado); else falha(new Error((r && r.erro) || 'Algo deu errado.')); })
+      .catch(function () { falha(new Error('Sem conexão com a planilha. Confira a internet e tente de novo.')); });
+  }
+  function chamar(funcao, args, aoTerminar, botao, textoOcupado, aoFalhar) {
+    ocupado(botao, true, textoOcupado);
+    if (!NO_GOOGLE) {
+      chamarApi(funcao, args, function (x) { ocupado(botao, false); aoTerminar(x); }, function (e) {
+        ocupado(botao, false);
+        avisar(e.message);
+        if (aoFalhar) aoFalhar(e);
+      });
+      return;
+    }
+    var r = google.script.run
+      .withSuccessHandler(function (x) { ocupado(botao, false); aoTerminar(x); })
+      .withFailureHandler(function (e) {
+        ocupado(botao, false);
+        avisar((e && e.message) || 'Algo deu errado. Tente de novo.');
+        if (aoFalhar) aoFalhar(e);
+      });
+    r[funcao].apply(r, args || []);
+  }
+  function preencher(select, opcoes, valor, primeiroVazio) {
+    select.textContent = '';
+    if (primeiroVazio) {
+      var v = document.createElement('option'); v.value = ''; v.textContent = primeiroVazio; select.appendChild(v);
+    }
+    opcoes.forEach(function (o) {
+      var op = document.createElement('option'); op.value = o; op.textContent = o; select.appendChild(op);
+    });
+    if (valor !== undefined && valor !== null) select.value = valor;
+  }
+  function trilha(ativos, feitos) {
+    document.querySelectorAll('.passo').forEach(function (p) {
+      var n = p.getAttribute('data-p');
+      p.className = 'passo' + (ativos.indexOf(n) !== -1 ? ' ativo' : '') + (feitos.indexOf(n) !== -1 ? ' feito' : '');
+    });
+  }
+  function mostrar(tela) {
+    TELAS.forEach(function (t) { el(t).hidden = (t !== tela); });
+    el('eu').hidden = !est.quem || tela === 'telaNome';
+    var abas = !!est.quem && COM_ABAS.indexOf(tela) !== -1;
+    el('abas').hidden = !abas;
+    document.body.classList.toggle('comabas', abas);
+    document.body.classList.toggle('inicio', tela === 'telaRegistrar');
+    var ativa = tela === 'telaRegistrar' ? 'inicio' : tela === 'telaReuniao' ? 'reuniao' : tela === 'telaMapa' ? 'mapa'
+              : tela === 'telaRegras' ? 'regras' : tela === 'telaVisao' ? vg.modo : '';
+    document.querySelectorAll('.abas button').forEach(function (b) { b.classList.toggle('ativa', b.getAttribute('data-aba') === ativa); });
+    if (tela === 'telaRegistrar') trilha(['1'], []);
+    else if (tela === 'telaReuniao') trilha(['3'], ['1', '2']);
+    else if (tela === 'telaVisao') trilha([], ['1', '2', '3', '4']);
+    else trilha([], []);
+    window.scrollTo(0, 0);
+  }
+  function custo(alvo, uso) {
+    if (!uso) { el(alvo).textContent = 'Sugestão automática simples (IA ainda não configurada). Confira os campos.'; return; }
+    el(alvo).textContent = (typeof uso.custo === 'number')
+      ? 'Custo desta análise: US$ ' + uso.custo.toFixed(5) + ' (' + uso.entrada + ' + ' + uso.saida + ' tokens).' : '';
+  }
+  function lembrar(nome) { try { localStorage.setItem(CHAVE_QUEM, nome); } catch (e) {} }
+  function lembrado() { try { return localStorage.getItem(CHAVE_QUEM) || ''; } catch (e) { return ''; } }
+  function conduz() { return !!est.quem; } // v12: reunião e edição abertas às cinco pessoas (com Histórico)
+  function confirmaCargo() { return !!est.quem && est.quem === ((est.cfg && est.cfg.quemConfirmaCargo) || ''); }
+  /* Nome da empresa e cor de cada pessoa vêm da planilha (pela API com senha), nunca do código público. */
+  var PALETA_PESSOAS = ['#e64980', '#c2570c', '#1d63b8', '#5a45b0', '#b83280', '#0b7f78', '#2f9e44', '#e8590c', '#1098ad', '#7048e8'];
+  function corDaPessoa(nome) {
+    var cfg = est.cfg || {};
+    if (cfg.cores && cfg.cores[nome]) return cfg.cores[nome];
+    var i = (cfg.pessoas || []).indexOf(nome);
+    return i === -1 ? '' : PALETA_PESSOAS[i % PALETA_PESSOAS.length];
+  }
+  function aplicarEmpresa(nome) {
+    nome = String(nome || '').trim() || 'Empresa 1';
+    el('marcaNome').textContent = nome;
+    document.querySelectorAll('.nome-empresa').forEach(function (s) { s.textContent = nome; });
+    document.title = 'Registro por voz · ' + nome;
+  }
+
+  /* ---------- início ---------- */
+  chamar('iniciar', [], function (cfg) {
+    est.cfg = cfg;
+    aplicarEmpresa(cfg.empresa);
+    preencher(el('selNome'), cfg.pessoas, '', 'Escolha seu nome…');
+    preencher(el('tipo'), cfg.tipos);
+    preencher(el('assunto'), cfg.assuntos);
+    preencher(el('destinoReg'), cfg.destinos);
+    el('nomesBotoes').textContent = '';
+    cfg.pessoas.forEach(function (p) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-pessoa', p);
+      b.appendChild(novo('span', 'nome-foto', '👤'));
+      b.appendChild(novo('span', '', p));
+      b.addEventListener('click', function () { avisar(''); entrar(p); });
+      el('nomesBotoes').appendChild(b);
+    });
+    carregarFotos();
+    var nome = lembrado();
+    if (nome && cfg.pessoas.indexOf(nome) !== -1) entrar(nome); else mostrar('telaNome');
+    mostrarPauta(cfg.pauta || []);
+  });
+
+  /* ---------- pauta da reunião semanal ---------- */
+  function mostrarPauta(itens) {
+    est.pauta = itens;
+    var n = itens.length;
+    el('btnPauta').hidden = !n;
+    el('btnPauta').textContent = '📅 ' + n + (n === 1 ? ' item' : ' itens') + ' na pauta · abrir a Reunião semanal ›';
+    desenharPautaDestino();
+    if (!n) el('listaPauta').hidden = true;
+    el('listaPauta').textContent = '';
+    itens.forEach(function (i) {
+      var d = document.createElement('div'); d.className = 'pautaitem';
+      d.textContent = i.texto;
+      var s = document.createElement('small'); s.textContent = i.data + ' · ' + i.quem; d.appendChild(s);
+      el('listaPauta').appendChild(d);
+    });
+  }
+  /* Ao escolher "Reunião semanal", a pauta acumulada abre ali mesmo, com atalho para conduzir a reunião. */
+  function desenharPautaDestino() {
+    var box = el('pautaDest'), r = el('chkReuniao').checked, itens = est.pauta || [];
+    var n = itens.length;
+    var sub = el('destReuniao').querySelector('small');
+    if (sub) sub.textContent = n ? 'Entra na pauta · já ' + (n === 1 ? 'tem 1 item' : 'tem ' + n + ' itens') : 'Entra na pauta da próxima reunião';
+    box.hidden = !r; box.textContent = '';
+    if (!r) return;
+    box.appendChild(novo('div', 'pauta-dest-tit', '📅 Pauta da próxima reunião' + (n ? ' · ' + n + (n === 1 ? ' item' : ' itens') : '')));
+    if (!n) box.appendChild(novo('p', 'pauta-dest-vazia', 'A pauta está vazia. O que você enviar agora será o primeiro item.'));
+    itens.forEach(function (i) {
+      var d = novo('div', 'pautaitem', i.texto);
+      d.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
+      box.appendChild(d);
+    });
+    var bts = novo('div', 'pj-acoes');
+    var aba = novo('button', 'vg-acao', '📅 Abrir a aba Reunião semanal'); aba.type = 'button';
+    aba.addEventListener('click', function () { pararMic(); avisar(''); abrirAba('reuniao'); });
+    bts.appendChild(aba);
+    if (n) {
+      var ir = novo('button', 'vg-acao pri', '▶ Começar a reunião'); ir.type = 'button';
+      ir.addEventListener('click', function () { pararMic(); avisar(''); abrirReuniao(); });
+      bts.appendChild(ir);
+    } else bts.style.gridTemplateColumns = '1fr';
+    box.appendChild(bts);
+  }
+  /* O botão "N itens na pauta" leva para a aba Reunião semanal (pauta, condução e decisões). */
+  el('btnPauta').addEventListener('click', function () { pararMic(); avisar(''); abrirAba('reuniao'); });
+  function recarregarPauta() { chamar('pauta', [], function (itens) { mostrarPauta(itens.map(function (i) { return { data: i.data, quem: i.quem, texto: i.texto }; })); }, null, '', function () {}); }
+
+  /* Chave "Levar para a reunião": liga sozinha se a pessoa falar de reunião/pauta (até ela mexer na chave). */
+  var reuniaoManual = false;
+  el('chkReuniao').addEventListener('change', function () { reuniaoManual = true; pintarDestino(); });
+  function pintarDestino(auto) {
+    var r = el('chkReuniao').checked;
+    el('destCaixa').classList.toggle('on', !r); el('destCaixa').setAttribute('aria-pressed', String(!r));
+    el('destReuniao').classList.toggle('on', r); el('destReuniao').setAttribute('aria-pressed', String(r));
+    el('destDica').hidden = !(auto && r);
+    if (!el('btnInterpretar').disabled) el('btnInterpretar').textContent = r ? 'Enviar para a reunião ✓' : 'Enviar para a Caixa ✓';
+    desenharPautaDestino();
+  }
+  el('destCaixa').addEventListener('click', function () { el('chkReuniao').checked = false; reuniaoManual = true; pintarDestino(); });
+  el('destReuniao').addEventListener('click', function () { el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); });
+  function detectarReuniao() {
+    if (reuniaoManual) return;
+    var t = el('fala').value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    el('chkReuniao').checked = /reuni[a-z]*|pauta/.test(t);
+    pintarDestino(true);
+  }
+  el('fala').addEventListener('input', detectarReuniao);
+
+  /* ---------- barra de páginas ---------- */
+  document.querySelectorAll('[data-ico]').forEach(function (s) { s.innerHTML = icone(s.getAttribute('data-ico')); });
+  document.querySelectorAll('.abas button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      pararMic(); pararDitado(); avisar('');
+      var t = b.getAttribute('data-aba');
+      if (t === 'inicio') irRegistrar(); else abrirAba(t);
+    });
+  });
+
+  /* ---------- ditado para campos (Mapa e Registro) ---------- */
+  var ditando = null;
+  function pararDitado() { if (ditando) { try { ditando.rec.stop(); } catch (e) {} } }
+  document.querySelectorAll('[data-ditar]').forEach(ligarDitado);
+  function ligarDitado(b) {
+    b.addEventListener('click', function () {
+      if (!Rec) { avisar(IPHONE ? 'Este navegador não tem reconhecimento de voz. No iPhone, use o Safari.' : 'Este navegador não tem reconhecimento de voz. No Android, use o Google Chrome.'); return; }
+      if (ditando && ditando.botao === b) { pararDitado(); return; }
+      pararDitado(); pararMic(); avisar('');
+      var alvo = el(b.getAttribute('data-ditar')), base0 = alvo.value.trim();
+      var r = new Rec(); r.lang = 'pt-BR'; r.continuous = !/Android/.test(navigator.userAgent); r.interimResults = true;
+      r.onresult = function (ev) {
+        var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        alvo.value = (base0 + ' ' + t).trim(); alvo.dispatchEvent(new Event('input'));
+      };
+      r.onerror = function (ev) { var m = ERROS_MIC.hasOwnProperty(ev.error) ? ERROS_MIC[ev.error] : 'O microfone deu erro (' + ev.error + ').'; if (m) avisar(m); };
+      r.onend = function () { b.classList.remove('ouvindo'); b.textContent = '🎤'; if (ditando && ditando.rec === r) ditando = null; };
+      try { r.start(); ditando = { rec: r, botao: b }; b.classList.add('ouvindo'); b.textContent = '■'; }
+      catch (e) { avisar('Não consegui ligar o microfone. Recarregue a página e tente de novo.'); }
+    });
+  }
+
+  /* ---------- Mapa das atividades ---------- */
+  var mapa = { dados: null, edit: null, quem: [], atuais: [], rmodo: 'depois' };
+  function abrirMapa(linhaEditar) {
+    mostrar('telaMapa');
+    el('mLista').textContent = 'Carregando…';
+    chamar('dadosMapa', [], function (d) {
+      mapa.dados = d;
+      preencher(el('mArea'), d.areas, null, 'Escolha a área…');
+      preencher(el('mOnde'), d.onde, null, 'Escolha…');
+      preencher(el('mStatus'), d.status, null, 'Escolha…');
+      preencherRegras();
+      limparMapa(); listarMapa();
+      if (linhaEditar) { var it = d.itens.filter(function (i) { return i.linha === linhaEditar; })[0]; if (it) editarMapa(it); }
+    });
+  }
+  function preencherRegras() {
+    var s = el('mRegra'); s.textContent = '';
+    var v = document.createElement('option'); v.value = '';
+    v.textContent = mapa.atuais.length ? 'Ligar mais uma? Escolha… (opcional)' : 'Escolha a regra…'; s.appendChild(v);
+    (mapa.dados.regras || []).forEach(function (r) {
+      if (mapa.atuais.indexOf(r.codigo) !== -1) return;
+      var o = document.createElement('option'); o.value = r.codigo;
+      var nome = r.regra || '(sem nome)';
+      o.textContent = r.codigo + ' — ' + (nome.length > 70 ? nome.slice(0, 70) + '…' : nome);
+      s.appendChild(o);
+    });
+    el('mRegraAtuais').textContent = mapa.atuais.length ? 'Já ligadas: ' + mapa.atuais.map(function (c) {
+      var r = (mapa.dados.regras || []).filter(function (x) { return x.codigo === c; })[0];
+      return c + (r && r.regra ? ' · ' + r.regra : '');
+    }).join('  |  ') : '';
+    el('mRegraPrev').textContent = '';
+  }
+  el('mRegra').addEventListener('change', function () {
+    var r = (mapa.dados.regras || []).filter(function (x) { return x.codigo === el('mRegra').value; })[0];
+    el('mRegraPrev').textContent = r ? r.codigo + ' · ' + (r.regra || '(sem nome)') + ' — ' + (r.combina || 'ainda sem descrição') : '';
+  });
+  /* Regra da atividade: as mesmas 4 escolhas do cartão (ligar · criar · não precisa · avaliar depois). */
+  var DICA_REGRA = {
+    ligar: 'A regra escolhida soma às que já estão ligadas.',
+    nova: '',
+    nao: 'Grava "Não precisa de regra": a atividade é só "quem faz" e não há nada a combinar. Dá para mudar depois.',
+    depois: 'Fica sem regra por enquanto e aparece com "⚠ avaliar regra" para a equipe decidir.'
+  };
+  function modoRegra(m) {
+    mapa.rmodo = m;
+    document.querySelectorAll('#mRegraModo button').forEach(function (b) { b.classList.toggle('escolhido', b.getAttribute('data-rm') === m); });
+    el('mRegraLigar').hidden = m !== 'ligar';
+    el('mRegraNova').hidden = m !== 'nova';
+    el('mNovaInfo').textContent = 'Vai entrar no Registro como ' + (mapa.dados && mapa.dados.proximo || 'próxima regra') +
+      ', status "A construir", e já fica ligada a esta atividade' + (mapa.atuais.length ? ' (junto com ' + mapa.atuais.join(', ') + ')' : '') + '.';
+    el('mRegraDica').textContent = m === 'depois' && mapa.atuais.length
+      ? 'Atenção: desliga ' + mapa.atuais.join(', ') + ' desta atividade e ela volta para "⚠ avaliar regra".'
+      : m === 'nao' && mapa.atuais.length ? 'Atenção: desliga ' + mapa.atuais.join(', ') + ' e grava "Não precisa de regra".' : DICA_REGRA[m];
+  }
+  document.querySelectorAll('#mRegraModo button').forEach(function (b) {
+    b.addEventListener('click', function () { modoRegra(b.getAttribute('data-rm')); });
+  });
+  function categoriaPadrao() {
+    var cats = (mapa.dados && mapa.dados.categorias) || [], a = el('mArea').value;
+    return cats.indexOf(a) !== -1 ? a : '';
+  }
+  el('mArea').addEventListener('change', function () { if (!mapa.catMexida) el('mNovaCat').value = categoriaPadrao(); });
+  el('mNovaCat').addEventListener('change', function () { mapa.catMexida = true; });
+  function limparRegraMapa(it) {
+    mapa.atuais = it ? codigosDe(it.regra) : [];
+    mapa.catMexida = false;
+    el('mNovaNome').value = ''; el('mNovaDesc').value = ''; if (el('mNovaNome')._nr) el('mNovaNome')._nr();
+    preencher(el('mNovaCat'), (mapa.dados && mapa.dados.categorias) || [], null, 'Escolha a categoria…');
+    el('mNovaCat').value = categoriaPadrao();
+    preencherRegras();
+    modoRegra(!it ? 'depois' : mapa.atuais.length ? 'ligar' : it.regra === SEM_REGRA ? 'nao' : 'depois');
+  }
+  function desenharQuem() {
+    el('mQuem').textContent = '';
+    mapa.dados.quem.forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+      if (mapa.quem.indexOf(n) !== -1) b.className = 'on';
+      b.addEventListener('click', function () {
+        var i = mapa.quem.indexOf(n);
+        if (i === -1) mapa.quem.push(n); else mapa.quem.splice(i, 1);
+        desenharQuem();
+      });
+      el('mQuem').appendChild(b);
+    });
+  }
+  function juntarNomes(l) { return l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
+  function separarNomes(s) {
+    var nomes = mapa.dados.quem, achados = [];
+    var t = ' ' + String(s || '').toLowerCase() + ' ';
+    nomes.forEach(function (n) { if (t.indexOf(n.toLowerCase()) !== -1) achados.push(n); });
+    return achados;
+  }
+  function limparMapa() {
+    pararDitado();
+    mapa.edit = null; mapa.quem = [];
+    el('mAtividade').value = ''; el('mArea').value = ''; el('mOnde').value = ''; el('mStatus').value = ''; el('mQuemVai').value = ''; el('mMuda').value = '';
+    limparRegraMapa(null);
+    el('mapaTitulo').textContent = 'Nova atividade';
+    el('mapaSub').textContent = 'Preencha e toque em Salvar. Para mudar uma que já existe, toque nela na lista abaixo.';
+    el('mapaForm').classList.remove('editando');
+    el('mLimpar').textContent = '🗑 Limpar';
+    desenharQuem(); listarMapa();
+  }
+  function editarMapa(it) {
+    mapa.edit = it; mapa.quem = separarNomes(it.quemFaz);
+    el('mAtividade').value = it.atividade;
+    el('mQuemVai').value = it.quemVai || ''; el('mMuda').value = it.muda || '';
+    garantirOpcao(el('mArea'), it.area); el('mArea').value = it.area;
+    garantirOpcao(el('mOnde'), it.onde); el('mOnde').value = it.onde;
+    garantirOpcao(el('mStatus'), it.status); el('mStatus').value = it.status;
+    limparRegraMapa(it);
+    el('mapaTitulo').textContent = 'Editando atividade';
+    el('mapaSub').textContent = 'Linha ' + it.linha + ' do Mapa. Hoje: "' + (it.quemFaz || 'sem nome') + '". Mude o que precisar e toque em Salvar.';
+    el('mapaForm').classList.add('editando');
+    el('mLimpar').textContent = '✕ Cancelar';
+    desenharQuem(); listarMapa();
+    window.scrollTo(0, 0);
+  }
+  function listarMapa() {
+    if (!mapa.dados) return;
+    var q = el('mBusca').value.trim().toLowerCase();
+    var itens = mapa.dados.itens.filter(function (i) { return !q || (i.atividade + ' ' + i.area + ' ' + i.quemFaz).toLowerCase().indexOf(q) !== -1; });
+    el('mConta').textContent = '(' + mapa.dados.itens.length + ')';
+    el('mLista').textContent = '';
+    itens.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (mapa.edit && mapa.edit.linha === it.linha) b.className = 'sel';
+      b.textContent = it.atividade;
+      var s = document.createElement('small'); s.textContent = [it.area, it.quemFaz, it.status].filter(Boolean).join(' · '); b.appendChild(s);
+      b.addEventListener('click', function () { editarMapa(it); });
+      el('mLista').appendChild(b);
+    });
+    if (!itens.length) el('mLista').textContent = 'Nada encontrado.';
+  }
+  el('mBusca').addEventListener('input', listarMapa);
+  el('mLimpar').addEventListener('click', function () { avisar(''); limparMapa(); });
+  el('mSalvar').addEventListener('click', function () {
+    pararDitado(); avisar('');
+    var p = { quem: est.quem, atividade: el('mAtividade').value.trim(), area: el('mArea').value, quemFaz: juntarNomes(mapa.quem),
+              onde: el('mOnde').value, status: el('mStatus').value,
+              quemVai: el('mQuemVai').value.trim(), muda: el('mMuda').value.trim() };
+    if (!p.atividade) return faltou('mAtividade', 'Escreva ou fale a atividade.');
+    if (!p.area) return faltou('mArea', 'Escolha a área.');
+    if (!p.quemFaz) return faltou('mQuem', 'Marque quem faz.');
+    if (!p.status) return faltou('mStatus', 'Escolha como está.');
+    /* Regra: monta a coluna F a partir da escolha feita no bloco */
+    var m = mapa.rmodo, escolhida = el('mRegra').value;
+    if (m === 'ligar') {
+      if (!mapa.atuais.length && !escolhida) return faltou('mRegra', 'Escolha a regra que vale para esta atividade (ou outra opção no bloco de regra).');
+      p.regra = mapa.atuais.concat(escolhida ? [escolhida] : []).join(', ');
+    } else if (m === 'nova') {
+      if (!el('mNovaNome').value.trim()) return faltou('mNovaNome', 'Fale ou escreva o nome da regra nova.');
+      if (!el('mNovaCat').value) return faltou('mNovaCat', 'Escolha a categoria da regra nova.');
+      p.regra = mapa.atuais.join(', ');
+      p.novaRegra = { nome: el('mNovaNome').value.trim(), descricao: el('mNovaDesc').value.trim(), categoria: el('mNovaCat').value };
+    } else if (m === 'nao') {
+      p.regra = SEM_REGRA;
+    } else {
+      p.regra = '';
+    }
+    if (mapa.edit) { p.linha = mapa.edit.linha; p.chave = mapa.edit.atividade; }
+    function salvar() {
+      chamar('salvarAtividade', [p], function (r) {
+        vg.dados = null;
+        chamar('dadosMapa', [], function (d) { mapa.dados = d; limparMapa(); avisar('✓ ' + r.mensagem + ' Pode cadastrar a próxima aqui mesmo.', 'ok', { rotulo: 'Ver o cartão desta atividade →', acao: function () { verCartao('mapa', p.atividade); } }); });
+      }, el('mSalvar'), 'Salvando…');
+    }
+    var mudouStatus = !mapa.edit || mapa.edit.status !== p.status;
+    /* Regra nova: antes de criar, confere se já existe regra parecida (se existir, pode ligar a ela). */
+    function conferirRegra() {
+      if (!p.novaRegra) { salvar(); return; }
+      var outras = (mapa.dados.regras || []).filter(function (r) { return mapa.atuais.indexOf(r.codigo) === -1; })
+        .map(function (r) { return { rot: r.codigo + ' · ' + (r.regra || '(sem nome)'), txt: r.regra + ' ' + (r.combina || ''), det: r.combina, item: r }; });
+      checarParecidos(p.novaRegra.nome + ' ' + p.novaRegra.descricao, outras, 'regra', salvar, function (r) {
+        delete p.novaRegra;
+        p.regra = mapa.atuais.concat([r.codigo]).join(', ');
+        salvar();
+      });
+    }
+    confirmarConcluido(mudouStatus ? p.status : '', function () {
+      if (mapa.edit) { conferirRegra(); return; }
+      var existentes = mapa.dados.itens.map(function (m) { return { rot: m.atividade, txt: m.atividade, det: [m.area, m.status].filter(Boolean).join(' · '), item: m }; });
+      checarParecidos(p.atividade, existentes, 'atividade', conferirRegra, function (m) { editarMapa(m); avisar('Abri a atividade que já existe para você completar.', 'ok'); });
+    });
+  });
+
+  /* ---------- Registro (regras) ---------- */
+  var regras = { dados: null, edit: null };
+  function abrirRegras(codigoEditar) {
+    mostrar('telaRegras');
+    el('rLista').textContent = 'Carregando…';
+    chamar('dadosRegistro', [], function (d) {
+      regras.dados = d;
+      preencher(el('rCategoria'), d.categorias, null, 'Escolha a categoria…');
+      preencher(el('rQuem'), d.quem, null, 'Escolha quem constrói…');
+      preencher(el('rOnde'), d.onde, null, 'Escolha…');
+      preencher(el('rStatus'), d.status, null, 'Escolha…');
+      limparRegra(); listarRegras();
+      if (codigoEditar) { var it = d.itens.filter(function (i) { return i.codigo === codigoEditar; })[0]; if (it) editarRegra(it); }
+    });
+  }
+  function garantirOpcao(sel, valor) {
+    if (!valor) return;
+    if (![].some.call(sel.options, function (o) { return o.value === valor; })) {
+      var o = document.createElement('option'); o.value = valor; o.textContent = valor; sel.appendChild(o);
+    }
+  }
+  function limparRegra() {
+    pararDitado();
+    regras.edit = null;
+    ['rRegra', 'rCombina', 'rCategoria', 'rQuem', 'rOnde', 'rStatus'].forEach(function (id) { el(id).value = ''; });
+    if (el('rRegra')._nr) el('rRegra')._nr();
+    el('rTitulo').textContent = 'Nova regra' + (regras.dados ? ' (' + regras.dados.proximo + ')' : '');
+    el('rSub').textContent = 'Fale o nome da regra e a descrição (o que combina); escolha o resto. Código e data entram sozinhos.';
+    el('regraForm').classList.remove('editando');
+    el('rLimpar').textContent = '🗑 Limpar';
+    listarRegras();
+  }
+  function editarRegra(it) {
+    regras.edit = it;
+    el('rRegra').value = it.regra; el('rCombina').value = it.combina; if (el('rRegra')._nr) el('rRegra')._nr();
+    [['rCategoria', it.categoria], ['rQuem', it.quem], ['rOnde', it.onde], ['rStatus', it.status]].forEach(function (p) {
+      garantirOpcao(el(p[0]), p[1]); el(p[0]).value = p[1];
+    });
+    el('rTitulo').textContent = 'Editando ' + it.codigo;
+    el('rSub').textContent = 'Mude o que precisar e toque em Salvar. A data é atualizada sozinha.';
+    el('regraForm').classList.add('editando');
+    el('rLimpar').textContent = '✕ Cancelar';
+    listarRegras();
+    window.scrollTo(0, 0);
+  }
+  function listarRegras() {
+    if (!regras.dados) return;
+    var q = el('rBusca').value.trim().toLowerCase();
+    var itens = regras.dados.itens.filter(function (i) { return !q || (i.codigo + ' ' + i.regra + ' ' + i.combina).toLowerCase().indexOf(q) !== -1; });
+    el('rConta').textContent = '(' + regras.dados.itens.length + ')';
+    el('rLista').textContent = '';
+    itens.forEach(function (it) {
+      var b = document.createElement('button'); b.type = 'button';
+      if (regras.edit && regras.edit.linha === it.linha) b.className = 'sel';
+      b.textContent = it.codigo + ' — ' + (it.regra || '(sem nome)');
+      var falta = !String(it.regra || '').trim() || !String(it.combina || '').trim();
+      var s = document.createElement('small'); s.textContent = [falta ? '⚠ falta nomear ou descrever' : '', it.categoria, it.quem, it.status].filter(Boolean).join(' · '); b.appendChild(s);
+      b.addEventListener('click', function () { editarRegra(it); });
+      el('rLista').appendChild(b);
+    });
+    if (!itens.length) el('rLista').textContent = 'Nada encontrado.';
+  }
+  el('rBusca').addEventListener('input', listarRegras);
+  el('rLimpar').addEventListener('click', function () { avisar(''); limparRegra(); });
+  el('rSalvar').addEventListener('click', function () {
+    pararDitado(); avisar('');
+    var p = { quem: est.quem, regra: el('rRegra').value.trim(), combina: el('rCombina').value.trim(), categoria: el('rCategoria').value,
+              quemConstroi: el('rQuem').value, onde: el('rOnde').value, status: el('rStatus').value };
+    if (!p.regra) return faltou('rRegra', 'Fale ou escreva o nome da regra.');
+    if (!p.categoria) return faltou('rCategoria', 'Escolha a categoria.');
+    if (!p.onde) return faltou('rOnde', 'Escolha onde fica.');
+    if (!p.status) return faltou('rStatus', 'Escolha o status.');
+    if (regras.edit) { p.linha = regras.edit.linha; p.codigo = regras.edit.codigo; }
+    function salvar() {
+      chamar('salvarRegra', [p], function (r) {
+        vg.dados = null;
+        chamar('dadosRegistro', [], function (d) { regras.dados = d; limparRegra(); avisar('✓ ' + r.mensagem + ' Pode cadastrar a próxima aqui mesmo.', 'ok', { rotulo: 'Ver o cartão desta regra →', acao: function () { verCartao('regras', p.regra); } }); });
+      }, el('rSalvar'), 'Salvando…');
+    }
+    var mudouStatus = !regras.edit || regras.edit.status !== p.status;
+    confirmarConcluido(mudouStatus ? p.status : '', function () {
+      if (regras.edit) { salvar(); return; }
+      var existentes = regras.dados.itens.map(function (r) { return { rot: r.codigo + ' · ' + (r.regra || '(sem nome)'), txt: r.regra + ' ' + r.combina, det: r.combina, item: r }; });
+      checarParecidos(p.regra + ' ' + p.combina, existentes, 'regra', salvar, function (r) { editarRegra(r); avisar('Abri a regra que já existe para você completar.', 'ok'); });
+    });
+  });
+
+  function entrar(nome) {
+    est.quem = nome;
+    lembrar(nome);
+    el('euNome').textContent = nome; aplicarFotos();
+    montarMenu();
+    irRegistrar();
+  }
+  function irRegistrar() { avisar(''); novoRegistro(); mostrar('telaRegistrar'); atualizarAtalhos(); carregarPainel(); }
+  function montarMenu() {
+    el('saudacao').textContent = 'Olá, ' + est.quem + '. O que você quer fazer?';
+    var n = est.cfg.pendentes;
+    el('seloPendentes').hidden = !n;
+    el('seloPendentes').textContent = n + (n === 1 ? ' item' : ' itens');
+    el('opReuniao').disabled = !conduz();
+    el('descReuniao').textContent = conduz()
+      ? 'Passar cada item da Caixa de entrada para a aba certa: Mapa, Registro ou Por cargo.'
+      : 'Conduzida por ' + est.cfg.conduzem.join(', ') + '. Seus registros aparecem lá.';
+  }
+  function atualizarContagem() {
+    chamar('iniciar', [], function (cfg) { est.cfg.pendentes = cfg.pendentes; montarMenu(); }, null, '', function () {});
+  }
+
+  el('btnEntrar').addEventListener('click', function () {
+    var nome = el('selNome').value;
+    if (!nome) { avisar('Escolha seu nome na lista.'); return; }
+    avisar(''); entrar(nome);
+  });
+  el('btnTrocar').addEventListener('click', function () { avisar(''); pararMic(); mostrar('telaNome'); });
+  el('btnVoltarFalar').addEventListener('click', irRegistrar);
+  document.querySelectorAll('[data-voltar]').forEach(function (b) {
+    b.addEventListener('click', function () { avisar(''); pararMic(); irRegistrar(); });
+  });
+  el('reuVoltar').addEventListener('click', function () { avisar(''); abrirAba('reuniao'); });
+  el('iniReuniao').addEventListener('click', function () { pararMic(); avisar(''); abrirReuniao(); });
+  el('reuFimInicio').addEventListener('click', function () { avisar(''); irRegistrar(); });
+  el('reuFimCaixa').addEventListener('click', function () { avisar(''); abrirAba('reuniao'); });
+  document.querySelectorAll('[data-ir-aba]').forEach(function (b) {
+    b.addEventListener('click', function () { pararDitado(); avisar(''); abrirAba(b.getAttribute('data-ir-aba')); });
+  });
+  el('opRegistrar').addEventListener('click', irRegistrar);
+  el('opReuniao').addEventListener('click', function () { avisar(''); abrirReuniao(); });
+  el('opVisao').addEventListener('click', function () { avisar(''); abrirAba('mapa'); });
+
+  /* ---------- página inicial: saudação e cartões das abas ---------- */
+  /* Uma cor lisa para cada pessoa no quadro da saudação. */
+  function atualizarAtalhos() {
+    var h = new Date().getHours();
+    var ola = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    el('heroOla').innerHTML = '';
+    el('heroOla').appendChild(document.createTextNode(ola + ', '));
+    var em = document.createElement('em'); em.textContent = est.quem || ''; el('heroOla').appendChild(em);
+    document.body.style.setProperty('--cor-pessoa', corDaPessoa(est.quem) || '#2d2d2d');
+    var dt = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    el('heroData').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+    aplicarFotos();
+    desenharInicio();
+  }
+
+  /* ---------- Fotos da equipe (ficam na planilha; vêm pela API com senha, nunca no site público) ---------- */
+  var CHAVE_FOTOS = 'app.registroVoz.fotos';
+  var FOTOS = {};
+  try { FOTOS = JSON.parse(localStorage.getItem(CHAVE_FOTOS) || '{}') || {}; } catch (e) { FOTOS = {}; }
+  function carregarFotos() {
+    aplicarFotos();
+    chamar('fotos', [], function (f) {
+      FOTOS = f || {};
+      try { localStorage.setItem(CHAVE_FOTOS, JSON.stringify(FOTOS)); } catch (e) {}
+      aplicarFotos();
+    }, null, null, function () {});
+  }
+  /* Cada pessoa põe (ou troca) a própria foto: toca no círculo do canto superior direito. Foto reduzida a 200px. */
+  el('euFoto').addEventListener('click', function () {
+    if (!est.quem) return;
+    pergunta({
+      ico: '📷', titulo: (FOTOS[est.quem] ? 'Trocar' : 'Pôr') + ' a sua foto, ' + est.quem + '?',
+      texto: 'Escolha uma foto do celular ou tire uma agora. Ela aparece redonda junto ao seu nome, só para a equipe.',
+      botoes: [{ t: 'Escolher foto', cls: 'primario', fn: function () { el('inFoto').value = ''; el('inFoto').click(); } }, { t: 'Cancelar', cls: 'secundario' }]
+    });
+  });
+  el('inFoto').addEventListener('change', function () {
+    var arq = el('inFoto').files[0]; if (!arq) return;
+    var img = new Image(), url = URL.createObjectURL(arq);
+    img.onload = function () {
+      var c = document.createElement('canvas'), s = Math.min(img.naturalWidth, img.naturalHeight);
+      c.width = c.height = 200;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 200, 200);
+      URL.revokeObjectURL(url);
+      var dados = c.toDataURL('image/jpeg', 0.75);
+      chamar('salvarFoto', [{ quem: est.quem, pessoa: est.quem, imagem: dados }], function (r) {
+        FOTOS[est.quem] = dados;
+        try { localStorage.setItem(CHAVE_FOTOS, JSON.stringify(FOTOS)); } catch (e) {}
+        aplicarFotos(); toast('✓ ' + r.mensagem);
+      }, null, null, function (e) { avisar('Não deu para salvar a foto: ' + e.message, 'erro'); });
+    };
+    img.onerror = function () { avisar('Não consegui abrir essa imagem. Tente outra foto.', 'erro'); };
+    img.src = url;
+  });
+  function aplicarFotos() {
+    [].forEach.call(document.querySelectorAll('#nomesBotoes button[data-pessoa]'), function (b) {
+      var f = FOTOS[b.getAttribute('data-pessoa')], nf = b.querySelector('.nome-foto');
+      if (!nf) return;
+      nf.style.backgroundImage = f ? 'url("' + f + '")' : '';
+      nf.textContent = f ? '' : '👤';
+    });
+    /* Canto superior direito ("quem é você" / trocar): a foto da pessoa no lugar do 👤 */
+    var ef = el('euFoto'), f = est.quem && FOTOS[est.quem];
+    if (!ef) return;
+    ef.classList.toggle('com-foto', !!f);
+    ef.style.backgroundImage = f ? 'url("' + f + '")' : '';
+    ef.textContent = f ? '' : '👤';
+  }
+  function carregarPainel(depois) {
+    chamar('painel', [], function (d) { vg.dados = d; est.cfg.pendentes = d.pendentes; desenharInicio(); if (depois) depois(); }, null, '', function () {});
+  }
+  function plural(n, u) { return n + ' ' + (n === 1 ? u[0] : u[1]); }
+  function desenharInicio() {
+    var box = el('abasGrade'); if (!box) return;
+    box.textContent = '';
+    var d = vg.dados;
+    var n = {
+      caixa: d ? d.pendentes : ((est.cfg && est.cfg.pendentes) || 0),
+      mapa: d ? d.mapa.length : '–', regras: d ? d.regras.length : '–',
+      cargo: d ? d.cargos.length : '–', projetos: d ? d.projetos.length : '–',
+      reuniao: d ? (d.caixa || []).filter(function (i) { return i.pauta; }).length : (est.pauta || []).length
+    };
+    var extra = {
+      mapa: d ? d.mapa.filter(precisaAvaliar).length : 0,
+      regras: d ? d.regras.filter(incompleta).length : 0,
+      projetos: d ? d.projetos.filter(function (p) { return p.status === 'Em andamento'; }).length : 0,
+      atrasados: d ? d.projetos.filter(function (p) { return p.atrasado; }).length : 0
+    };
+    /* Mesmo modelo da tela da reunião: botões com o nome exato da aba e uma linha pequena com a contagem. */
+    var linhaN = {
+      caixa: n.caixa ? plural(n.caixa, ABAS_APP.caixa.unid) : 'em dia',
+      reuniao: (n.reuniao ? n.reuniao + ' na pauta' : 'pauta vazia') + (d && d.decididos && d.decididos.length ? ' · ' + d.decididos.length + ' decididos' : ''),
+      mapa: n.mapa + ' atividades' + (extra.mapa ? ' · ⚠ ' + extra.mapa + ' avaliar regra' : ''),
+      regras: n.regras + ' regras' + (extra.regras ? ' · ✍ ' + extra.regras + ' a descrever' : ''),
+      cargo: n.cargo + ' cargos',
+      projetos: n.projetos + ' projetos' + (extra.projetos ? ' · ' + extra.projetos + ' em andamento' : '') + (extra.atrasados ? ' · ⚠ ' + extra.atrasados + ' com prazo vencido' : '')
+    };
+    ['caixa', 'reuniao', 'mapa', 'regras', 'cargo', 'projetos'].forEach(function (k) {
+      var b = novo('button', k === 'caixa' && n.caixa ? 'escolhido' : ''); b.type = 'button';
+      var ic = novo('span', 'ini-ico'); ic.innerHTML = icone(k); b.appendChild(ic);
+      b.appendChild(novo('b', '', ABAS_APP[k].nome));
+      b.appendChild(novo('span', 'ia', linhaN[k]));
+      b.addEventListener('click', function () { pararMic(); avisar(''); abrirAba(k); });
+      box.appendChild(b);
+    });
+    el('iniProg').textContent = 'Abas da planilha · ' + (n.caixa ? plural(n.caixa, ABAS_APP.caixa.unid) + ' na Caixa de entrada' : 'Caixa de entrada em dia');
+    el('iniReuniao').hidden = !n.caixa;
+  }
+
+  /* ---------- 1 e 2: registrar ---------- */
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, ouvindo = false, base = '', ouviu = false, errou = false;
+  var IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var ERROS_MIC = {
+    'not-allowed': IPHONE
+      ? 'O microfone foi negado. No iPhone: Ajustes → Safari → Microfone → Permitir. Depois recarregue a página e toque de novo.'
+      : 'O microfone foi negado. Toque no cadeado ao lado do endereço → Permissões → Microfone → Permitir. Depois toque de novo.',
+    'service-not-allowed': IPHONE
+      ? 'O reconhecimento de voz do iPhone está desligado. Ative em Ajustes → Geral → Teclado → Ativar Ditado, e tente de novo.'
+      : 'O reconhecimento de voz do celular está desligado. Instale/atualize o app "Google" na Play Store e tente de novo.',
+    'audio-capture': 'Não consegui acessar o microfone. Feche outros apps que estejam usando o microfone e tente de novo.',
+    'network': 'O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo.',
+    'no-speech': 'Não ouvi nada. Toque de novo e fale logo em seguida, perto do celular.',
+    'language-not-supported': 'O celular não reconhece português nesse navegador. Use o Chrome (Android) ou o Safari (iPhone).',
+    'aborted': ''
+  };
+  function micParado() {
+    ouvindo = false; el('btnMic').classList.remove('ouvindo'); el('micTexto').classList.remove('ouvindo');
+    el('micTexto').textContent = el('fala').value.trim() ? 'Toque para falar mais' : 'Toque para falar';
+  }
+  function micOuvindo() {
+    ouvindo = true; el('btnMic').classList.add('ouvindo'); el('micTexto').classList.add('ouvindo');
+    el('micTexto').textContent = 'Ouvindo… toque para parar';
+  }
+  if (!Rec) {
+    el('btnMic').hidden = false;
+    el('btnMic').addEventListener('click', function () {
+      avisar(IPHONE ? 'Este navegador não tem reconhecimento de voz. No iPhone, abra o link no Safari.'
+                    : 'Este navegador não tem reconhecimento de voz. No Android, abra o link no Google Chrome.');
+    });
+  } else {
+    el('btnMic').hidden = false;
+    rec = new Rec(); rec.lang = 'pt-BR'; rec.continuous = !/Android/.test(navigator.userAgent); rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onresult = function (ev) {
+      var t = '';
+      for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      if (t.trim()) ouviu = true;
+      el('fala').value = (base + ' ' + t).trim();
+      detectarReuniao();
+    };
+    rec.onerror = function (ev) {
+      errou = true;
+      var msg = ERROS_MIC.hasOwnProperty(ev.error) ? ERROS_MIC[ev.error] : 'O microfone deu erro (' + ev.error + '). Tente de novo.';
+      if (msg) avisar(msg);
+      micParado();
+    };
+    rec.onend = function () {
+      micParado();
+      if (limpando) { limpando = false; return; }
+      if (!ouviu && !errou) avisar('Não ouvi nada. Toque em "Tocar para falar" e fale logo em seguida.');
+      else if (ouviu) avisar('');
+    };
+    el('btnMic').addEventListener('click', function () {
+      if (ouvindo) { rec.stop(); return; }
+      avisar(''); base = el('fala').value.trim(); ouviu = false; errou = false;
+      try {
+        rec.start(); micOuvindo();
+      } catch (e) {
+        avisar('Não consegui ligar o microfone (' + (e && e.message || e) + '). Recarregue a página e tente de novo.');
+        micParado();
+      }
+    });
+  }
+  function pararMic() { if (ouvindo && rec) rec.stop(); }
+
+  /* Limpar: apaga tudo da caixa de uma vez (e desliga o microfone, se estiver ouvindo). */
+  var limpando = false;
+  el('btnLimpar').addEventListener('click', function () {
+    if (ouvindo && rec) { limpando = true; try { rec.abort(); } catch (e) {} micParado(); }
+    base = ''; ouviu = false; errou = false;
+    el('fala').value = '';
+    avisar('');
+    micParado();
+  });
+  function novoRegistro() {
+    el('fala').value = ''; base = '';
+    el('chkReuniao').checked = false; reuniaoManual = false; pintarDestino();
+    el('reg1').hidden = false; el('reg2').hidden = true; el('reg3').hidden = true;
+    el('pergunta').textContent = est.quem ? 'O que aconteceu, ' + est.quem + '?' : 'O que aconteceu?';
+    if (rec) micParado();
+  }
+
+  /* Enviar: organiza e grava de uma vez; depois mostra o que foi gravado, com opção de desfazer. */
+  var ultimo = null;
+  el('btnInterpretar').addEventListener('click', function () {
+    pararMic(); avisar('');
+    var texto = el('fala').value.trim();
+    if (!texto) { avisar('Toque no microfone e fale (ou digite) antes de enviar.'); return; }
+    chamar('enviar', [texto, est.quem, el('chkReuniao').checked], function (r) {
+      ultimo = r;
+      el('envTexto').textContent = r.texto;
+      el('envTipo').textContent = r.tipo;
+      el('envAssunto').textContent = r.assunto;
+      el('envReuniao').hidden = !r.reuniao;
+      el('envTitulo').textContent = r.reuniao ? 'Enviado para a reunião semanal!' : 'Enviado para a Caixa de entrada!';
+      el('envSub').textContent = r.reuniao
+        ? 'Entrou na pauta da próxima reunião semanal e aparece primeiro na lista da reunião.'
+        : 'Ficou guardado na Caixa de entrada e vai ser organizado na reunião da semana.';
+      recarregarPauta(); carregarPainel();
+      el('reg1').hidden = true; el('reg3').hidden = false;
+      window.scrollTo(0, 0);
+    }, el('btnInterpretar'), 'Enviando…');
+  });
+  el('btnOutro').addEventListener('click', irRegistrar);
+  el('btnVerCaixa').addEventListener('click', function () { abrirAba('caixa'); });
+  el('btnDesfazer').addEventListener('click', function () {
+    if (!ultimo) return;
+    var r = ultimo;
+    chamar('desfazer', [r.linha, r.texto, est.quem], function () {
+      ultimo = null;
+      novoRegistro();
+      el('fala').value = r.texto; base = r.texto; micParado();
+      if (r.reuniao) { el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); }
+      recarregarPauta(); carregarPainel();
+      avisar('Desfeito. O texto voltou para a caixa: corrija e envie de novo, ou toque em Limpar.', 'ok');
+    }, el('btnDesfazer'), 'Desfazendo…');
+  });
+
+  el('btnRefazer').addEventListener('click', function () { avisar(''); el('reg2').hidden = true; el('reg1').hidden = false; trilha(['1'], []); });
+  el('btnGravar').addEventListener('click', function () {
+    avisar('');
+    chamar('gravar', [{
+      quem: est.quem, o_que_apareceu: el('oQue').value, tipo: el('tipo').value, assunto: el('assunto').value,
+      para_onde_vai: el('destinoReg').value, observacao: el('obs').value
+    }], function (r) {
+      novoRegistro();
+      trilha([], ['1', '2']);
+      avisar('Gravado na Caixa de entrada (linha ' + r.linha + '). Vai ser triado na reunião da semana. Pode registrar o próximo.', 'ok');
+    }, el('btnGravar'), 'Gravando…');
+  });
+
+  /* ---------- 3 e 4: reunião ---------- */
+  function abrirReuniao(comecarNaLinha) {
+    mostrar('telaReuniao');
+    if (!vg.dados) carregarPainel();
+    el('reuItem').hidden = true; el('reuVazia').hidden = true;
+    chamar('listarPendentes', [], function (itens) {
+      var i = comecarNaLinha ? itens.map(function (x) { return x.linha; }).indexOf(comecarNaLinha) : -1;
+      if (i > 0) itens = [itens[i]].concat(itens.slice(0, i), itens.slice(i + 1));
+      est.pendentes = itens; est.idx = 0; est.pulados = 0; mostrarItem();
+    });
+  }
+  function mostrarItem() {
+    est.tri = null; est.destino = '';
+    el('formDestino').textContent = ''; el('custoTri').textContent = '';
+    el('btnConfirmar').disabled = true;
+    if (est.idx >= est.pendentes.length) {
+      var p = est.pulados || 0;
+      el('reuFimTitulo').textContent = p ? 'Fim da lista desta reunião' : 'Caixa de entrada em dia ✅';
+      el('reuFimTexto').textContent = p
+        ? p + (p === 1 ? ' item ficou' : ' itens ficaram') + ' na Caixa de entrada para a próxima reunião.'
+        : 'Não há itens esperando triagem.';
+      el('reuItem').hidden = true; el('reuVazia').hidden = false; trilha([], ['1', '2', '3', '4']); return;
+    }
+    trilha(['3'], ['1', '2']);
+    var it = est.pendentes[est.idx];
+    el('reuItem').hidden = false; el('reuVazia').hidden = true;
+    el('progresso').textContent = 'Item ' + (est.idx + 1) + ' de ' + est.pendentes.length + ' na Caixa de entrada';
+    el('itemMeta').textContent = (it.pauta ? '📅 PAUTA DA REUNIÃO · ' : '') + [it.data, it.quem, it.tipo, it.assunto].filter(Boolean).join(' · ');
+    el('itemTexto').textContent = it.texto;
+    el('sugestao').textContent = '⏳ Analisando o item e preparando as linhas…';
+    desenharDestinos();
+    chamar('prepararTriagem', [it.linha, it.texto, est.quem], function (r) {
+      est.tri = r;
+      var s = r.sugestao;
+      var indicado = ROTULO_CAIXA[it.destino] || '';
+      el('sugestao').textContent = '';
+      var b = document.createElement('b'); b.textContent = 'Sugestão: ' + NOMES_DESTINO[s.destino_sugerido] + '. ';
+      el('sugestao').appendChild(b);
+      el('sugestao').appendChild(document.createTextNode(s.porque + (s.relacionado ? ' (' + s.relacionado + ')' : '')));
+      if (indicado && indicado !== s.destino_sugerido) {
+        el('sugestao').appendChild(document.createTextNode(' Quem registrou indicou: ' + NOMES_DESTINO[indicado] + '.'));
+      }
+      custo('custoTri', r.uso);
+      escolherDestino(indicado || s.destino_sugerido);
+    }, null, null, function () { el('sugestao').textContent = 'Não foi possível analisar agora. Tente "Deixar para a próxima" e volte depois.'; });
+  }
+  function desenharDestinos() {
+    var box = el('destinos'); box.textContent = '';
+    Object.keys(NOMES_DESTINO).forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-d', k);
+      b.textContent = NOMES_DESTINO[k];
+      if (est.tri && est.tri.sugestao.destino_sugerido === k) {
+        var ia = document.createElement('span'); ia.className = 'ia'; ia.textContent = 'sugerido'; b.appendChild(ia);
+      }
+      if (k === est.destino) b.className = 'escolhido';
+      b.disabled = !est.tri;
+      b.addEventListener('click', function () { escolherDestino(k); });
+      box.appendChild(b);
+    });
+  }
+  function campoTexto(form, id, rotulo, valor, longo) {
+    var l = document.createElement('label'); l.textContent = rotulo; l.htmlFor = id; form.appendChild(l);
+    var c = document.createElement(longo ? 'textarea' : 'input'); c.id = id; c.value = valor || '';
+    if (longo) c.style.minHeight = '70px';
+    form.appendChild(c);
+  }
+  function campoLista(form, id, rotulo, opcoes, valor) {
+    var l = document.createElement('label'); l.textContent = rotulo; l.htmlFor = id; form.appendChild(l);
+    var s = document.createElement('select'); s.id = id; form.appendChild(s);
+    preencher(s, opcoes, valor);
+  }
+  function escolherDestino(k) {
+    est.destino = k;
+    desenharDestinos();
+    var f = el('formDestino'); f.textContent = '';
+    var s = est.tri.sugestao, op = est.tri.opcoes;
+    var info = document.createElement('div'); info.className = 'para-onde'; f.appendChild(info);
+    if (k === 'mapa') {
+      info.textContent = '➜ Vira uma nova linha na aba Mapa das atividades.';
+      campoTexto(f, 'tmAtividade', 'Atividade', s.mapa.atividade);
+      campoLista(f, 'tmArea', 'Área', op.areas, s.mapa.area);
+      campoTexto(f, 'tmHoje', 'Quem faz hoje', s.mapa.quem_faz_hoje);
+      campoTexto(f, 'tmVai', 'Quem vai fazer', s.mapa.quem_vai_fazer);
+      campoTexto(f, 'tmMuda', 'O que muda', s.mapa.o_que_muda);
+      var lr = document.createElement('label'); lr.textContent = 'Regra que vale para esta atividade'; lr.htmlFor = 'tmRegra'; f.appendChild(lr);
+      var sr = document.createElement('select'); sr.id = 'tmRegra'; f.appendChild(sr);
+      [['', '⏳ Avaliar depois (fica "⚠ avaliar regra")'], [SEM_REGRA, '✔ Não precisa de regra']].concat(
+        ((vg.dados && vg.dados.regras) || []).map(function (r) { return [r.codigo, '🔗 ' + r.codigo + ' — ' + (r.regra || '(sem nome)')]; })
+      ).forEach(function (o) { var op1 = document.createElement('option'); op1.value = o[0]; op1.textContent = o[1]; sr.appendChild(op1); });
+      var sugCod = (String(s.mapa.regra || '').toUpperCase().match(/R\d+/) || [''])[0];
+      sr.value = sugCod && [].some.call(sr.options, function (o) { return o.value === sugCod; }) ? sugCod : '';
+      f.appendChild(novo('p', 'dica', 'Precisa de uma regra nova? Encaminhe e depois, no cartão da atividade (aba Mapa), toque em "➕ Criar regra nova".'));
+      campoLista(f, 'tmOnde', 'Onde fica registrado', [''].concat(op.ondeMapa), s.mapa.onde_fica);
+      campoLista(f, 'tmStatus', 'Como está', op.statusMapa, s.mapa.como_esta);
+    } else if (k === 'registro') {
+      info.textContent = '➜ Vira a regra ' + est.tri.proximoCodigo + ' na aba Registro, com a data de hoje.';
+      campoLista(f, 'trCat', 'Categoria', op.categorias, s.registro.categoria);
+      campoTexto(f, 'trRegra', 'Nome da regra (título curto)', s.registro.regra);
+      ajudaNomeRegra(el('trRegra'), {});
+      campoTexto(f, 'trCombina', 'Descrição — o que combina', s.registro.o_que_combina, true);
+      campoTexto(f, 'trQuem', 'Quem constrói', s.registro.quem_constroi);
+      campoLista(f, 'trOnde', 'Onde fica registrada', op.ondeRegistro, s.registro.onde_fica);
+      campoLista(f, 'trStatus', 'Status', op.statusRegistro, s.registro.status);
+    } else if (k === 'projeto') {
+      var pj = s.projeto || { nome: '', objetivo: est.pendentes[est.idx].texto, responsavel: 'A definir', proximo_passo: '' };
+      info.textContent = '➜ Vira um projeto novo na aba Projetos (status "A iniciar"), com responsável e próximo passo. Daí segue o próprio caminho.';
+      campoTexto(f, 'tpNome', 'Nome do projeto', pj.nome);
+      campoTexto(f, 'tpObjetivo', 'Objetivo — o que o projeto precisa entregar', pj.objetivo, true);
+      campoLista(f, 'tpResp', 'Responsável', ['A definir'].concat(est.cfg.pessoas), (est.cfg.pessoas.indexOf(pj.responsavel) !== -1 ? pj.responsavel : 'A definir'));
+      campoTexto(f, 'tpProx', 'Primeiro passo', pj.proximo_passo, true);
+    } else if (k === 'cargo') {
+      info.textContent = '➜ O texto é acrescentado à linha do cargo na aba Por cargo, com nota de revisão.';
+      campoLista(f, 'cCargo', 'Cargo', op.cargos, s.cargo.cargo);
+      campoLista(f, 'cCampo', 'Em que parte', op.campos, s.cargo.campo);
+      campoTexto(f, 'cTexto', 'Texto a acrescentar', s.cargo.texto, true);
+    } else if (k === 'aberto') {
+      info.textContent = '➜ Ainda não dá para decidir: o item continua na Caixa de entrada, com um responsável, e volta na pauta da próxima reunião (R16).';
+    } else {
+      info.textContent = '➜ Nenhuma outra aba muda. O item fica marcado como "' + NOMES_DESTINO[k] + '" na Caixa de entrada.';
+    }
+    /* Responsável pelo item (coluna "Responsável" da Caixa). No projeto, é o responsável do próprio projeto. */
+    if (k !== 'projeto') {
+      var itR = est.pendentes[est.idx] || {};
+      campoLista(f, 'triResp', k === 'aberto' ? 'Quem fica responsável' : 'Responsável pelo encaminhamento (opcional)',
+        ['A definir'].concat(est.cfg.pessoas, ['Sócios']), itR.responsavel || 'A definir');
+    }
+    el('btnConfirmar').disabled = false;
+    el('btnConfirmar').textContent = k === 'aberto' ? 'Confirmar: fica em aberto'
+      : (k === 'resolvida' || k === 'descartada') ? 'Confirmar e fechar o item' : 'Confirmar e enviar para ' + NOMES_DESTINO[k];
+  }
+  function v(id) { var c = el(id); return c ? c.value : ''; }
+  el('btnConfirmar').addEventListener('click', function () {
+    avisar('');
+    var it = est.pendentes[est.idx], k = est.destino, dados = {};
+    if (k === 'mapa') dados = { atividade: v('tmAtividade'), area: v('tmArea'), quem_faz_hoje: v('tmHoje'), quem_vai_fazer: v('tmVai'), o_que_muda: v('tmMuda'), regra: v('tmRegra'), onde_fica: v('tmOnde'), como_esta: v('tmStatus') };
+    if (k === 'registro') dados = { categoria: v('trCat'), regra: v('trRegra'), o_que_combina: v('trCombina'), quem_constroi: v('trQuem'), onde_fica: v('trOnde'), status: v('trStatus') };
+    if (k === 'cargo') dados = { cargo: v('cCargo'), campo: v('cCampo'), texto: v('cTexto') };
+    if (k === 'projeto') dados = { nome: v('tpNome'), objetivo: v('tpObjetivo'), responsavel: v('tpResp'), proximo_passo: v('tpProx') };
+    var resp = k === 'projeto' ? v('tpResp') : v('triResp');
+    if (resp === 'A definir') resp = '';
+    if (k === 'aberto' && !resp) { faltouEm(el('triResp'), 'Escolha quem fica responsável pelo item em aberto.'); return; }
+    function enviarTriagem() {
+      chamar('aplicarTriagem', [{ linha: it.linha, texto: it.texto, destino: k, dados: dados, quem: est.quem, quemTrouxe: it.quem, responsavel: resp }], function (r) {
+        avisar(r.mensagem + (r.aberto ? '' : ' A linha da Caixa de entrada foi marcada como encaminhada.'), 'ok');
+        carregarPainel();
+        est.idx++;
+        setTimeout(mostrarItem, 900);
+      }, el('btnConfirmar'), 'Enviando…');
+    }
+    var status = k === 'mapa' ? dados.como_esta : k === 'registro' ? dados.status : '';
+    confirmarConcluido(status, function () {
+      if (k === 'mapa') checarParecidos(dados.atividade, listaParecidos('mapa'), 'atividade', enviarTriagem);
+      else if (k === 'registro') checarParecidos(dados.regra + ' ' + dados.o_que_combina, listaParecidos('regras'), 'regra', enviarTriagem);
+      else if (k === 'projeto') checarParecidos(dados.nome + ' ' + dados.objetivo, listaParecidos('projetos'), 'projeto', enviarTriagem);
+      else enviarTriagem();
+    });
+  });
+
+  /* ---------- proteções: parecidos (duplicatas) e "Concluído" por engano ---------- */
+  var PALAVRAS_VAZIAS = ' para pela pelo como quando onde quem que com sem uma umas uns dos das nos nas aos por mais muito toda todo todas todos cada esta este isso essa esse ser ter fazer feito sobre entre ainda deve devem precisa precisam cliente clientes ';
+  function palavras(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
+      .filter(function (w) { return w.length > 3 && PALAVRAS_VAZIAS.indexOf(' ' + w + ' ') === -1; })
+      .map(function (w) { return w.replace(/(oes|aes|s)$/, ''); });
+  }
+  function semelhanca(a, b) {
+    var A = palavras(a), B = palavras(b);
+    if (!A.length || !B.length) return 0;
+    var comuns = A.filter(function (w, i) { return A.indexOf(w) === i && B.indexOf(w) !== -1; }).length;
+    if (comuns < 2 && !(comuns === 1 && Math.min(A.length, B.length) === 1)) return 0;
+    return comuns / Math.min(new Set(A).size, new Set(B).size);
+  }
+  /* Itens existentes de uma aba, no formato { rot, txt, item } para comparar. */
+  function listaParecidos(qual) {
+    var d = vg.dados; if (!d) return [];
+    if (qual === 'mapa') return d.mapa.map(function (m) { return { rot: m.atividade, txt: m.atividade, det: [m.area, m.status].filter(Boolean).join(' · '), item: m }; });
+    if (qual === 'regras') return d.regras.map(function (r) { return { rot: r.codigo + ' · ' + (r.regra || '(sem nome)'), txt: r.regra + ' ' + r.combina, det: r.combina, item: r }; });
+    if (qual === 'projetos') return d.projetos.map(function (p) { return { rot: p.codigo + ' · ' + p.nome, txt: p.nome + ' ' + p.objetivo, det: p.objetivo, item: p }; });
+    return [];
+  }
+  /* Antes de criar: se já existe algo parecido, pergunta. "usar" (opcional) recebe o item escolhido. */
+  function checarParecidos(texto, existentes, tipo, criar, usar) {
+    var achados = existentes.map(function (e) { return { e: e, s: semelhanca(texto, e.txt) }; })
+      .filter(function (x) { return x.s >= 0.5; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+    if (!achados.length) { criar(); return; }
+    var lista = achados.map(function (x) {
+      return { rot: x.e.rot, det: x.e.det, fn: usar ? function () { usar(x.e.item); } : null };
+    });
+    pergunta({
+      ico: '⧉', titulo: 'Já existe ' + (tipo === 'atividade' ? 'uma atividade parecida' : tipo === 'projeto' ? 'um projeto parecido' : 'uma regra parecida'),
+      texto: usar ? 'Para não duplicar: toque numa delas para usar a que já existe, ou crie mesmo assim.'
+                  : 'Para não duplicar, confira antes. Se for mesmo outro assunto, crie mesmo assim.',
+      lista: lista,
+      botoes: [{ t: 'Criar mesmo assim', cls: 'primario', fn: criar }, { t: 'Cancelar', cls: 'secundario' }]
+    });
+  }
+  function ehConcluido(s) { return /^(conclu|alcan)/i.test(String(s || '').trim()); }
+  function confirmarConcluido(status, seguir, cancelar) {
+    if (!ehConcluido(status)) { seguir(); return; }
+    pergunta({
+      ico: '✔', titulo: 'Marcar como "' + status + '"?',
+      texto: 'Isso foi combinado na reunião? A mudança fica no Histórico da planilha com o seu nome e a data.',
+      botoes: [{ t: 'Sim, foi combinado', cls: 'primario', fn: seguir }, { t: 'Não, voltar', cls: 'secundario', fn: cancelar }]
+    });
+  }
+  function pergunta(o) {
+    el('dlgIco').textContent = o.ico || '⚠';
+    el('dlgTit').textContent = o.titulo || '';
+    el('dlgTxt').textContent = o.texto || '';
+    var l = el('dlgLista'); l.textContent = '';
+    (o.lista || []).forEach(function (x) {
+      var b = novo(x.fn ? 'button' : 'div', 'dlg-item'); if (x.fn) b.type = 'button';
+      b.appendChild(novo('b', '', (x.fn ? 'Usar ' : '') + x.rot + (x.fn ? ' ›' : '')));
+      if (x.det) b.appendChild(document.createTextNode(x.det.length > 140 ? x.det.slice(0, 140) + '…' : x.det));
+      if (x.fn) b.addEventListener('click', function () { fecharDlg(); x.fn(); });
+      l.appendChild(b);
+    });
+    var bx = el('dlgBotoes'); bx.textContent = '';
+    (o.botoes || []).forEach(function (bt) {
+      var b = novo('button', bt.cls || 'secundario', bt.t); b.type = 'button';
+      b.addEventListener('click', function () { fecharDlg(); if (bt.fn) bt.fn(); });
+      bx.appendChild(b);
+    });
+    el('dlg').hidden = false;
+  }
+  function fecharDlg() { el('dlg').hidden = true; }
+  el('dlg').addEventListener('click', function (ev) { if (ev.target === el('dlg')) fecharDlg(); });
+  el('btnPular').addEventListener('click', function () { avisar(''); est.idx++; est.pulados = (est.pulados || 0) + 1; mostrarItem(); });
+
+  /* ---------- visão geral (painel de atividades e regras) ---------- */
+  var vg = { dados: null, modo: 'mapa', status: '', grupo: '' };
+  function codigosDe(s) { return (String(s || '').toUpperCase().match(/R\d+/g) || []); }
+  function regraPorCodigo(c) { return (vg.dados.regras || []).filter(function (r) { return r.codigo === c; })[0]; }
+  function ativPorCodigo(c) { return vg.dados.mapa.filter(function (m) { return codigosDe(m.regra).indexOf(c) !== -1; }); }
+  function novo(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+
+  function abrirVisao() { abrirAba('mapa'); }
+  /* Abre uma aba do app (mesmo nome da aba da planilha): cabeçalho, "Revisar um por um" e a lista com busca. */
+  function abrirAba(modo, foco) {
+    if (modo === 'semregra' || modo === 'descrever') { foco = modo; modo = modo === 'semregra' ? 'mapa' : 'regras'; }
+    vg.modo = modo; vg.rev = null;
+    el('vgBusca').value = '';
+    el('vgNovo').hidden = true; el('vgNovo').textContent = '';
+    mostrar('telaVisao');
+    var a = ABAS_APP[modo];
+    el('abaNome').textContent = a.nome; el('abaDesc').textContent = a.desc;
+    el('abaIco').innerHTML = icone(modo);
+    el('btnNovoItem').textContent = a.novo || '';
+    el('btnNovoItem').hidden = !a.novo;
+    el('btnRevisar').parentNode.style.gridTemplateColumns = a.novo ? '' : '1fr';
+    el('vgBusca').placeholder = '🔎 Procurar em ' + a.nome + '…';
+    el('btnRevisar').textContent = modo === 'reuniao' ? '▶ Começar a reunião' : modo === 'caixa' ? '▶ Revisar um por um (reunião)' : '▶ Revisar um por um';
+    if (vg.dados) modoVisao(foco || modo);
+    else el('vgLista').textContent = 'Carregando…';
+    chamar('painel', [], function (d) {
+      vg.dados = d; est.cfg.pendentes = d.pendentes;
+      if (vg.modo === modo && !el('telaVisao').hidden && !vg.rev) modoVisao(foco || vg.foco || modo);
+    });
+  }
+  function modoVisao(m) {
+    vg.semRegra = (m === 'semregra');
+    vg.soIncompletas = (m === 'descrever');
+    vg.soCodigo = '';
+    vg.modo = vg.semRegra ? 'mapa' : vg.soIncompletas ? 'regras' : m;
+    vg.foco = m; vg.status = ''; vg.grupo = ''; vg.rev = null;
+    el('vgRev').hidden = true; el('vgLista').hidden = false;
+    document.querySelectorAll('.abas button').forEach(function (b) { b.classList.toggle('ativa', b.getAttribute('data-aba') === vg.modo); });
+    el('abaNome').textContent = ABAS_APP[vg.modo].nome;
+    el('abaDesc').textContent = ABAS_APP[vg.modo].desc;
+    el('abaIco').innerHTML = icone(vg.modo);
+    var tot = { caixa: vg.dados.pendentes, reuniao: (vg.dados.caixa || []).filter(function (i) { return i.pauta; }).length, mapa: vg.dados.mapa.length, regras: vg.dados.regras.length, cargo: vg.dados.cargos.length, projetos: vg.dados.projetos.length }[vg.modo];
+    el('abaN').textContent = tot;
+    montarSub(); montarFiltros(); desenharVisao();
+  }
+  /* Atalhos dentro da aba: Mapa → "avaliar regra"; Registro → "a descrever". */
+  function montarSub() {
+    var box = el('vgSub'); box.textContent = '';
+    var ops = vg.modo === 'mapa' ? [['mapa', 'Todas', vg.dados.mapa.length], ['semregra', '⚠ Avaliar regra', vg.dados.mapa.filter(precisaAvaliar).length]]
+            : vg.modo === 'regras' ? [['regras', 'Todas', vg.dados.regras.length], ['descrever', '✍ A descrever', vg.dados.regras.filter(incompleta).length]] : [];
+    ops.forEach(function (o) {
+      var b = novo('button', vg.foco === o[0] ? 'on' : ''); b.type = 'button';
+      b.appendChild(document.createTextNode(o[1])); b.appendChild(novo('b', '', String(o[2])));
+      b.addEventListener('click', function () { el('vgBusca').value = ''; modoVisao(o[0]); });
+      box.appendChild(b);
+    });
+  }
+  el('btnRevisar').addEventListener('click', function () {
+    avisar('');
+    if (vg.modo === 'caixa' || vg.modo === 'reuniao') { abrirReuniao(); return; }
+    if (!vg.dados) return;
+    var itens = itensFiltrados();
+    if (!itens.length) { toast('Nada para revisar com esses filtros.'); return; }
+    vg.rev = { itens: itens, i: 0, vistos: 0 };
+    desenharRevisao();
+  });
+  el('btnNovoItem').addEventListener('click', function () {
+    avisar('');
+    if (vg.modo === 'caixa') { irRegistrar(); return; }
+    if (vg.modo === 'reuniao') { irRegistrar(); el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); return; }
+    if (vg.modo === 'mapa') { abrirMapa(); return; }
+    if (vg.modo === 'regras') { abrirRegras(); return; }
+    if (vg.modo === 'projetos') { var box = el('vgNovo'); box.hidden = false; box.textContent = ''; box.appendChild(formProjeto(null)); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+
+  /* ---------- revisar um por um (Mapa, Registro, Por cargo, Projetos) ---------- */
+  function desenharRevisao() {
+    var r = vg.rev, box = el('vgRev');
+    el('vgLista').hidden = true; box.hidden = false; box.textContent = '';
+    el('vgConta').textContent = '';
+    if (r.i >= r.itens.length) {
+      var fim = novo('div', 'card centro');
+      fim.appendChild(novo('div', 'feito', '✓'));
+      fim.appendChild(novo('h2', '', 'Revisão terminada'));
+      fim.appendChild(novo('p', 'sub', r.vistos + ' de ' + r.itens.length + ' marcados como vistos. O resto ficou para depois.'));
+      var volta = novo('button', 'primario', 'Voltar para a lista'); volta.type = 'button';
+      volta.addEventListener('click', function () { modoVisao(vg.foco); });
+      fim.appendChild(volta); box.appendChild(fim); window.scrollTo(0, 0); return;
+    }
+    var topo = novo('div', 'rev-topo');
+    topo.appendChild(novo('b', '', 'Item ' + (r.i + 1) + ' de ' + r.itens.length + ' · ' + ABAS_APP[vg.modo].nome));
+    var barra = novo('div', 'rev-barra'); var fill = novo('i'); fill.style.width = Math.round(100 * r.i / r.itens.length) + '%'; barra.appendChild(fill);
+    topo.appendChild(barra);
+    topo.appendChild(novo('small', 'conta', 'Mude o que precisar no cartão (salva na hora). Depois toque em "Visto · próximo".'));
+    box.appendChild(topo);
+    box.appendChild(cartaoDe(r.itens[r.i]));
+    var bt = novo('div', 'rev-botoes');
+    var depois = novo('button', 'secundario', 'Deixar para depois'); depois.type = 'button';
+    var visto = novo('button', 'primario', '✓ Visto · próximo'); visto.type = 'button';
+    depois.addEventListener('click', function () { r.i++; desenharRevisao(); window.scrollTo(0, 0); });
+    visto.addEventListener('click', function () {
+      var it = r.itens[r.i];
+      function seguir() { r.vistos++; r.i++; desenharRevisao(); window.scrollTo(0, 0); }
+      if (vg.modo === 'mapa') chamar('salvarAndamento', [{ quem: est.quem, linha: it.linha, chave: it.atividade }], function (x) { it.atualizado = x.atualizado; seguir(); }, visto, 'Salvando…');
+      else seguir();
+    });
+    bt.appendChild(depois); bt.appendChild(visto); box.appendChild(bt);
+    var sair = novo('button', 'rev-sair', '✕ Sair da revisão e ver a lista'); sair.type = 'button';
+    sair.addEventListener('click', function () { modoVisao(vg.foco); });
+    box.appendChild(sair);
+    window.scrollTo(0, 0);
+  }
+  function cartaoDe(it) {
+    return vg.modo === 'mapa' ? cartaoAtividade(it) : vg.modo === 'regras' ? cartaoRegra(it)
+         : vg.modo === 'cargo' ? cartaoCargo(it) : vg.modo === 'projetos' ? cartaoProjeto(it) : it.obs !== undefined ? cartaoDecidido(it) : cartaoCaixa(it);
+  }
+  document.querySelectorAll('.vg-q').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-foco');
+      el('vgBusca').value = '';
+      modoVisao(vg.foco === f && f !== 'mapa' ? 'mapa' : f);
+      el('vgFoco').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  el('vgTudo').addEventListener('click', function () { el('vgBusca').value = ''; modoVisao('mapa'); });
+  el('vgBusca').addEventListener('input', function () { desenharVisao(); });
+  el('vgGrupo').addEventListener('change', function () { vg.grupo = el('vgGrupo').value; desenharVisao(); });
+
+  function montarFiltros() {
+    if (!vg.dados) return;
+    var semFiltro = vg.modo === 'caixa' || vg.modo === 'reuniao';
+    el('vgStatus').hidden = semFiltro; el('vgGrupo').hidden = semFiltro || vg.modo === 'cargo';
+    if (semFiltro) return;
+    var base = itensDaAba(), lista = {
+      mapa: vg.dados.statusMapa, regras: vg.dados.statusRegistro, cargo: vg.dados.statusCargo, projetos: vg.dados.statusProjeto
+    }[vg.modo] || [];
+    var box = el('vgStatus'); box.textContent = '';
+    [''].concat(lista).forEach(function (s) {
+      var n = s ? base.filter(function (i) { return i.status === s; }).length : base.length;
+      if (s && !n) return;
+      var b = novo('button', vg.status === s ? 'on' : '', (s || 'Todos') + ' ' + n); b.type = 'button';
+      b.addEventListener('click', function () { vg.status = s; montarFiltros(); desenharVisao(); });
+      box.appendChild(b);
+    });
+    if (vg.modo === 'projetos') {
+      var resps = []; vg.dados.projetos.forEach(function (p) { if (p.responsavel && resps.indexOf(p.responsavel) === -1) resps.push(p.responsavel); });
+      preencher(el('vgGrupo'), resps, vg.grupo, 'Todos os responsáveis');
+    }
+    if (vg.modo === 'mapa' || vg.modo === 'regras') {
+      var mapaModo = vg.modo === 'mapa';
+      preencher(el('vgGrupo'), mapaModo ? vg.dados.areas : vg.dados.categorias, vg.grupo, mapaModo ? 'Todas as áreas' : 'Todas as categorias');
+    }
+  }
+
+  /* Itens da aba atual com o atalho (avaliar regra / a descrever) aplicado, antes de status, grupo e busca. */
+  function itensDaAba() {
+    var d = vg.dados;
+    if (vg.modo === 'caixa' || vg.modo === 'reuniao') return d.caixa || [];
+    if (vg.modo === 'mapa') return d.mapa.filter(function (m) { return !vg.semRegra || precisaAvaliar(m); });
+    if (vg.modo === 'regras') return d.regras.filter(function (r) { return (!vg.soIncompletas || incompleta(r)) && (!vg.soCodigo || r.codigo === vg.soCodigo); });
+    if (vg.modo === 'cargo') return d.cargos;
+    return d.projetos;
+  }
+  function textoBusca(i) {
+    if (vg.modo === 'caixa' || vg.modo === 'reuniao') return [i.texto, i.quem, i.tipo, i.assunto, i.data].join(' ');
+    if (vg.modo === 'mapa') {
+      var t = [i.atividade, i.area, i.quemFaz, i.quemVai, i.muda, i.regra, i.onde, i.status, i.proximo].join(' ');
+      codigosDe(i.regra).forEach(function (c) { var r = regraPorCodigo(c); if (r) t += ' ' + r.regra; });
+      return t;
+    }
+    if (vg.modo === 'regras') {
+      var u = [i.codigo, i.categoria, i.regra, i.combina, i.quem, i.onde, i.status].join(' ');
+      ativPorCodigo(i.codigo).forEach(function (m) { u += ' ' + m.atividade; });
+      return u;
+    }
+    if (vg.modo === 'cargo') return [i.cargo, i.finalidade, i.escopo, i.decide, i.desenvolvimento, i.mantem, i.status, i.proximo].join(' ');
+    return [i.codigo, i.nome, i.origem, i.objetivo, i.responsavel, i.status, i.proximo, i.prazo, i.ligado].join(' ');
+  }
+  function itensFiltrados() {
+    var q = el('vgBusca').value.trim().toLowerCase();
+    return itensDaAba().filter(function (i) {
+      if (vg.status && i.status !== vg.status) return false;
+      if (vg.grupo && vg.modo === 'mapa' && i.area !== vg.grupo) return false;
+      if (vg.grupo && vg.modo === 'regras' && i.categoria !== vg.grupo) return false;
+      if (vg.grupo && vg.modo === 'projetos' && i.responsavel !== vg.grupo) return false;
+      return !q || textoBusca(i).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function desenharVisao() {
+    if (!vg.dados || vg.rev) return;
+    var box = el('vgLista'); box.textContent = '';
+    if (vg.modo === 'reuniao') { desenharReuniaoAba(box); return; }
+    var itens = itensFiltrados(), total = itensDaAba().length, u = ABAS_APP[vg.modo].unid;
+    itens.forEach(function (i) { box.appendChild(cartaoDe(i)); });
+    var conta = itens.length + ' de ' + plural(total, u);
+    if (vg.modo === 'caixa') conta += ' · toque em "Revisar um por um" para fazer a reunião';
+    if (vg.semRegra) conta = itens.length + ' para avaliar · em cada cartão: ligar a uma regra, criar uma nova ou marcar que não precisa';
+    if (vg.soIncompletas) conta = itens.length + ' regras com nome cortado ou sem descrição · toque em "✍ Completar nome e descrição"';
+    if (vg.soCodigo) conta = 'Mostrando só a regra ' + vg.soCodigo + ' · toque em "Todas" para ver as outras';
+    if (vg.modo === 'cargo') conta += ' · a sua linha aparece marcada; mudar a de outra pessoa pede confirmação';
+    el('vgConta').textContent = conta;
+    if (!itens.length) {
+      var vazio = { caixa: 'A Caixa de entrada está em dia: nada esperando.', projetos: 'Nenhum projeto ainda. Eles nascem na reunião semanal ("Vira projeto") ou em "➕ Novo projeto".' }[vg.modo];
+      box.appendChild(novo('div', 'card sub', total || !vazio ? 'Nada encontrado com esses filtros.' : vazio));
+    }
+  }
+
+  /* ---------- Reunião semanal: pauta marcada, o resto da Caixa e o que já foi decidido ---------- */
+  function desenharReuniaoAba(box) {
+    var q = el('vgBusca').value.trim().toLowerCase();
+    var bate = function (t) { return !q || String(t).toLowerCase().indexOf(q) !== -1; };
+    var todos = itensFiltrados();
+    var pauta = todos.filter(function (i) { return i.pauta; }), resto = todos.filter(function (i) { return !i.pauta; });
+    var decididos = (vg.dados.decididos || []).filter(function (d) { return bate([d.texto, d.quem, d.destino, d.obs, d.data].join(' ')); });
+    var secao = function (tit, sub) {
+      var s = novo('div', 'reu-secao'); s.appendChild(novo('b', '', tit)); if (sub) s.appendChild(novo('small', '', sub)); box.appendChild(s);
+    };
+    secao('📅 Pauta marcada · ' + pauta.length, 'O que a equipe mandou direto para a reunião. Entra primeiro.');
+    if (!pauta.length) box.appendChild(novo('div', 'card sub', 'Nada marcado para a pauta. Use "🎤 Pôr na pauta" ou, na página inicial, escolha "Reunião semanal".'));
+    pauta.forEach(function (i) { box.appendChild(cartaoCaixa(i)); });
+    secao('📥 Também esperando na Caixa · ' + resto.length, 'Entram na reunião depois da pauta.');
+    if (!resto.length) box.appendChild(novo('div', 'card sub', 'A Caixa de entrada está em dia.'));
+    resto.forEach(function (i) { box.appendChild(cartaoCaixa(i)); });
+    secao('✅ Decidido nas reuniões · ' + decididos.length, 'Cada item com o destino que recebeu (mais recentes primeiro).');
+    if (!decididos.length) box.appendChild(novo('div', 'card sub', 'Ainda não há itens encaminhados.'));
+    decididos.forEach(function (d) { box.appendChild(cartaoDecidido(d)); });
+    el('vgConta').textContent = (pauta.length + resto.length) + ' para a próxima reunião · ' + decididos.length + ' já decididos';
+  }
+  function cartaoDecidido(d) {
+    var c = novo('div', 'card vg-card reu-dec');
+    var topo = novo('div', 'vg-tags');
+    if (d.destino) topo.appendChild(novo('span', 'vg-tag st', d.destino));
+    if (d.decididoEm) topo.appendChild(novo('span', 'vg-tag', '✅ decidido em ' + d.decididoEm));
+    if (d.responsavel) topo.appendChild(novo('span', 'vg-tag' + (d.responsavel === est.quem ? ' meu' : ''), '👤 ' + d.responsavel));
+    c.appendChild(topo);
+    if (d.data || d.quem) c.appendChild(novo('small', 'vg-quando', 'Trazido ' + [d.data, d.quem ? 'por ' + d.quem : ''].filter(Boolean).join(' ')));
+    c.appendChild(novo('p', 'reu-dec-txt', d.texto));
+    if (d.obs) c.appendChild(novo('small', 'vg-quando', '→ ' + d.obs));
+    return c;
+  }
+
+  /* ---------- Por cargo ---------- */
+  function ehMinhaLinha(c) { return String(c.cargo || '').toLowerCase().indexOf(String(est.quem || '').toLowerCase()) !== -1; }
+  function seMinhaOuConfirma(c, seguir) {
+    if (ehMinhaLinha(c)) { seguir(); return; }
+    pergunta({
+      ico: '👤', titulo: 'Esta é a linha "' + c.cargo + '"',
+      texto: 'Você (' + est.quem + ') vai mudar a linha de outra pessoa. Pode, mas fica no Histórico com o seu nome. Combine com ela antes.',
+      botoes: [{ t: 'Mudar mesmo assim', cls: 'primario', fn: seguir }, { t: 'Cancelar', cls: 'secundario' }]
+    });
+  }
+  var CAMPOS_CARGO_APP = [
+    ['finalidade', 'Finalidade do cargo'], ['escopo', 'O que é seu (escopo)'], ['decide', 'Decide · leva ao sócio'],
+    ['desenvolvimento', 'Desenvolvimento'], ['mantem', 'Quem mantém · quem confere'], ['proximo', 'Próximo passo · última revisão']
+  ];
+  function cartaoCargo(c) {
+    var card = novo('div', 'card vg-card');
+    /* Cor de cada pessoa (a mesma da capa): faixa à esquerda, fundo suave e nome na cor */
+    var corCargo = '';
+    ((est.cfg && est.cfg.pessoas) || []).forEach(function (n) { if (!corCargo && String(c.cargo || '').toLowerCase().indexOf(n.toLowerCase()) !== -1) corCargo = corDaPessoa(n); });
+    if (corCargo) { card.style.borderLeft = '6px solid ' + corCargo; card.style.background = corCargo + '12'; }
+    var topo = novo('div', 'vg-tags');
+    if (ehMinhaLinha(c)) topo.appendChild(novo('span', 'vg-tag meu', '👤 a sua linha'));
+    if (c.status) topo.appendChild(novo('span', 'vg-tag st', c.status));
+    if (c.confirmado) topo.appendChild(novo('span', 'vg-tag', 'Confirmado: ' + c.confirmado));
+    card.appendChild(topo);
+    var h3c = novo('h3', '', c.cargo); if (corCargo) h3c.style.color = corCargo;
+    card.appendChild(h3c);
+    CAMPOS_CARGO_APP.forEach(function (f) {
+      var box = novo('div', 'cg-campo');
+      var rot = novo('div', 'cg-rot'); rot.appendChild(novo('span', '', f[1]));
+      var ed = novo('button', '', '✏️ editar'); ed.type = 'button'; rot.appendChild(ed);
+      box.appendChild(rot);
+      var val = novo('div', 'cg-val' + (c[f[0]] ? '' : ' vazio'), c[f[0]] || 'Ainda vazio.');
+      box.appendChild(val);
+      ed.addEventListener('click', function () {
+        seMinhaOuConfirma(c, function () {
+          ed.hidden = true; val.hidden = true;
+          var area = novo('div', 'vg-painel'); box.appendChild(area);
+          var t = campoTextoVoz(area, f[1], true, c[f[0]], 'Fale ou digite');
+          var lin = novo('div', 'linha');
+          var canc = novo('button', 'secundario', 'Cancelar'); canc.type = 'button';
+          var ok = novo('button', 'primario', 'Salvar'); ok.type = 'button';
+          lin.appendChild(canc); lin.appendChild(ok); area.appendChild(lin);
+          canc.addEventListener('click', function () { pararDitado(); area.remove(); ed.hidden = false; val.hidden = false; });
+          ok.addEventListener('click', function () {
+            pararDitado();
+            var campos = {}; campos[f[0]] = t.value.trim();
+            chamar('salvarCargo', [{ quem: est.quem, linha: c.linha, chave: c.cargo, campos: campos }], function (r) {
+              c[f[0]] = t.value.trim(); toast('✓ ' + r.mensagem); card.replaceWith(cartaoCargo(c));
+            }, ok, 'Salvando…');
+          });
+        });
+      });
+      card.appendChild(box);
+    });
+    /* Como está (coluna G) */
+    var st = novo('div', 'vg-status');
+    st.appendChild(novo('label', '', 'Como está'));
+    var s = document.createElement('select'); preencher(s, vg.dados.statusCargo, null, '—'); garantirOpcao(s, c.status); s.value = c.status;
+    var okS = novo('span', 'vg-ok', '');
+    s.addEventListener('change', function () {
+      var antes = c.status, novoS = s.value;
+      if (!novoS) { s.value = antes; return; }
+      function volta() { s.value = antes; }
+      seMinhaOuConfirma(c, function () {
+        confirmarConcluido(novoS, function () {
+          okS.textContent = 'Salvando…';
+          chamar('salvarCargo', [{ quem: est.quem, linha: c.linha, chave: c.cargo, campos: { status: novoS } }], function () {
+            c.status = novoS; okS.textContent = '✓ salvo'; montarFiltros(); setTimeout(function () { okS.textContent = ''; }, 2500);
+          }, null, '', function () { volta(); okS.textContent = ''; });
+        }, volta);
+      });
+    });
+    st.appendChild(s); st.appendChild(okS); card.appendChild(st);
+    /* Confirmado com a equipe? (coluna I) — só quem a regra R16 define */
+    var conf = novo('div', 'cg-conf');
+    conf.appendChild(novo('b', '', 'Confirmado com a equipe? ' + (c.confirmado || '—')));
+    if (c.confirmadoNota) conf.appendChild(novo('small', '', c.confirmadoNota));
+    if (confirmaCargo()) {
+      var cs = document.createElement('select'); preencher(cs, vg.dados.confirmaCargo, null, 'Marcar…'); cs.style.marginTop = '8px';
+      cs.addEventListener('change', function () {
+        if (!cs.value) return;
+        chamar('confirmarCargo', [{ quem: est.quem, linha: c.linha, chave: c.cargo, valor: cs.value }], function (r) {
+          c.confirmado = r.valor; c.confirmadoNota = r.nota; toast('✓ ' + r.mensagem); card.replaceWith(cartaoCargo(c));
+        });
+      });
+      conf.appendChild(cs);
+    } else {
+      conf.appendChild(novo('small', '', ((est.cfg && est.cfg.quemConfirmaCargo) ? 'Só ' + est.cfg.quemConfirmaCargo + ' marca esta parte (regra R16).' : 'Só a pessoa definida na regra R16 marca esta parte.')));
+    }
+    card.appendChild(conf);
+    return card;
+  }
+
+  /* ---------- Projetos ---------- */
+  function cartaoProjeto(p) {
+    var card = novo('div', 'card vg-card' + (p.atrasado ? ' pj-atrasado' : ''));
+    var topo = novo('div', 'vg-tags');
+    topo.appendChild(novo('span', 'vg-tag cod', p.codigo));
+    if (p.status) topo.appendChild(novo('span', 'vg-tag st', p.status));
+    if (p.responsavel) topo.appendChild(novo('span', 'vg-tag' + (p.responsavel === est.quem ? ' meu' : ''), '👤 ' + p.responsavel));
+    if (p.prazo) topo.appendChild(novo('span', 'vg-tag' + (p.atrasado ? ' pj-vencido' : ''), (p.atrasado ? '⚠ prazo vencido · ' : '📅 até ') + p.prazo));
+    card.appendChild(topo);
+    card.appendChild(novo('h3', '', p.nome || '(sem nome)'));
+    var dsc = novo('div', 'vg-desc');
+    dsc.appendChild(novo('span', '', 'Objetivo'));
+    dsc.appendChild(novo('div', p.objetivo ? '' : 'vazio', p.objetivo || 'Ainda sem objetivo.'));
+    card.appendChild(dsc);
+    var px = novo('div', 'vg-prox vg-proxtopo');
+    px.appendChild(novo('span', '', '➡ Próximo passo' + (p.atualizado ? ' · ' + p.atualizado : '')));
+    px.appendChild(novo('b', p.proximo ? '' : 'vazio', p.proximo || 'Nada anotado ainda.'));
+    card.appendChild(px);
+    /* Regras e atividades ligadas: cada código vira um atalho para a regra */
+    if (p.ligado) {
+      var lg = novo('div', 'pj-ligado');
+      lg.appendChild(novo('span', '', '🔗 Ligado a: '));
+      p.ligado.split(/\s*,\s*/).forEach(function (c) {
+        var cod = c.trim(); if (!cod) return;
+        var r = /^R\s*\d+$/i.test(cod) ? regraPorCodigo(cod.replace(/\s+/g, '').toUpperCase()) : null;
+        if (r) {
+          var b = novo('button', 'pj-cod', cod.toUpperCase() + ' · ' + (r.regra || '(sem nome)')); b.type = 'button';
+          b.addEventListener('click', function () { irParaRegra(r.codigo); });
+          lg.appendChild(b);
+        } else lg.appendChild(novo('span', 'pj-cod txt', cod));
+      });
+      card.appendChild(lg);
+    }
+    if (p.origem || p.criado) card.appendChild(novo('small', 'vg-quando', [p.origem ? 'Origem: ' + p.origem : '', p.criado ? 'criado em ' + p.criado : ''].filter(Boolean).join(' · ')));
+    /* Trajetória: últimas mudanças registradas no Histórico */
+    if (p.historico && p.historico.length) {
+      var det = document.createElement('details'); det.className = 'pj-hist';
+      det.appendChild(novo('summary', '', '🕘 Histórico do projeto (' + p.historico.length + ')'));
+      p.historico.forEach(function (h) {
+        var li = novo('div', 'pj-hitem');
+        li.appendChild(novo('small', '', h.quando + ' · ' + h.quem + ' · ' + h.campo));
+        li.appendChild(novo('div', '', h.campo === 'Criado' ? h.depois : (h.antes ? h.antes + ' → ' : '') + (h.depois || '(apagado)')));
+        det.appendChild(li);
+      });
+      card.appendChild(det);
+    }
+    var area = novo('div');
+    var acoes = novo('div', 'pj-acoes');
+    var passo = novo('button', 'vg-acao pri', '➡ Anotar o próximo passo'); passo.type = 'button';
+    var ed = novo('button', 'vg-acao', '✏️ Editar o projeto'); ed.type = 'button';
+    passo.addEventListener('click', function () { acoes.hidden = true; area.textContent = ''; area.appendChild(formPassoProjeto(p, card)); });
+    ed.addEventListener('click', function () { acoes.hidden = true; area.textContent = ''; area.appendChild(formProjeto(p, card)); });
+    acoes.appendChild(passo); acoes.appendChild(ed);
+    card.appendChild(acoes); card.appendChild(area);
+    return card;
+  }
+  function recarregarProjetos(msg) {
+    toast('✓ ' + msg);
+    el('vgNovo').hidden = true; el('vgNovo').textContent = '';
+    chamar('painel', [], function (d) { vg.dados = d; modoVisao('projetos'); desenharInicio(); });
+  }
+  /* Atualização rápida do dia a dia: próximo passo + status, sem abrir o formulário inteiro. */
+  function formPassoProjeto(p, card) {
+    var f = novo('div', 'vg-painel');
+    f.appendChild(novo('div', 'vg-ptit', '➡ ' + p.codigo + ' · próximo passo'));
+    var prox = campoTextoVoz(f, 'O que vem agora (quem faz o quê, até quando)', true, '', 'Ex.: Ana envia o relatório até sexta');
+    f.appendChild(novo('label', '', 'Status'));
+    var st = document.createElement('select'); preencher(st, vg.dados.statusProjeto, p.status || 'Em andamento');
+    if (p.status === 'A iniciar') st.value = 'Em andamento';
+    f.appendChild(st);
+    var lin = novo('div', 'linha');
+    var canc = novo('button', 'secundario', 'Cancelar'); canc.type = 'button';
+    var ok = novo('button', 'primario', 'Salvar o passo'); ok.type = 'button';
+    lin.appendChild(canc); lin.appendChild(ok); f.appendChild(lin);
+    canc.addEventListener('click', function () { pararDitado(); card.replaceWith(cartaoProjeto(p)); });
+    ok.addEventListener('click', function () {
+      pararDitado();
+      if (!prox.value.trim()) { faltouEm(prox, 'Fale ou escreva o próximo passo.'); return; }
+      var dados = { proximo: prox.value.trim(), status: st.value };
+      confirmarConcluido(dados.status, function () {
+        chamar('salvarProjeto', [{ quem: est.quem, linha: p.linha, chave: p.codigo, dados: dados }],
+          function (r) { recarregarProjetos(r.mensagem); }, ok, 'Salvando…');
+      });
+    });
+    return f;
+  }
+  function formProjeto(p, card) {
+    var novoP = !p;
+    var f = novo('div', novoP ? 'card vg-painel' : 'vg-painel');
+    f.appendChild(novo('div', 'vg-ptit', novoP ? '🚀 Novo projeto' : '✏️ ' + p.codigo + ' · ' + p.nome));
+    if (novoP) f.appendChild(novo('p', 'dica', 'Use para um assunto grande que precisa de etapas, responsável, prazo e acompanhamento. Entra na aba Projetos.'));
+    var nome = campoTextoVoz(f, 'Nome do projeto', false, p ? p.nome : '', 'Ex.: Implantar o novo fluxo de atendimento');
+    var obj = campoTextoVoz(f, 'Objetivo — o que precisa entregar', true, p ? p.objetivo : '', 'Ex.: Todo pedido com responsável e prazo no sistema');
+    f.appendChild(novo('label', '', 'Responsável'));
+    var resp = document.createElement('select'); preencher(resp, ['A definir'].concat(est.cfg.pessoas, ['Sócios']), p ? p.responsavel : 'A definir');
+    garantirOpcao(resp, p ? p.responsavel : ''); if (p && p.responsavel) resp.value = p.responsavel;
+    f.appendChild(resp);
+    f.appendChild(novo('label', '', 'Status'));
+    var st = document.createElement('select'); preencher(st, vg.dados.statusProjeto, p ? p.status : 'A iniciar'); f.appendChild(st);
+    var lp = novo('label', '', 'Prazo'); lp.appendChild(novo('small', '', ' — opcional')); f.appendChild(lp);
+    var prazo = document.createElement('input'); prazo.type = 'date'; prazo.value = p ? (p.prazoIso || '') : ''; f.appendChild(prazo);
+    var prox = campoTextoVoz(f, 'Próximo passo', true, p ? p.proximo : '', 'Ex.: Bruno levanta os custos até sexta');
+    var lig = campoTextoVoz(f, 'Ligado a — regras ou atividades (opcional)', false, p ? p.ligado : '', 'Ex.: R3, R14, Atendimento a cliente novo');
+    var dicaLig = novo('p', 'dica', 'Use os códigos do Registro (R1, R2…) e/ou o nome da atividade do Mapa, separados por vírgula.');
+    f.appendChild(dicaLig);
+    var lin = novo('div', 'linha');
+    var canc = novo('button', 'secundario', 'Cancelar'); canc.type = 'button';
+    var ok = novo('button', 'primario', novoP ? 'Criar projeto' : 'Salvar'); ok.type = 'button';
+    lin.appendChild(canc); lin.appendChild(ok); f.appendChild(lin);
+    canc.addEventListener('click', function () {
+      pararDitado();
+      if (novoP) { el('vgNovo').hidden = true; el('vgNovo').textContent = ''; } else card.replaceWith(cartaoProjeto(p));
+    });
+    ok.addEventListener('click', function () {
+      pararDitado();
+      if (!nome.value.trim()) { faltouEm(nome, 'Dê um nome ao projeto.'); return; }
+      var dados = { nome: nome.value.trim(), objetivo: obj.value.trim(), responsavel: resp.value, status: st.value,
+                    proximo: prox.value.trim(), prazo: prazo.value, ligado: lig.value.trim() };
+      function salvar() {
+        chamar('salvarProjeto', [{ quem: est.quem, linha: novoP ? 0 : p.linha, chave: novoP ? '' : p.codigo, dados: dados }],
+          function (r) { recarregarProjetos(r.mensagem); }, ok, 'Salvando…');
+      }
+      confirmarConcluido(dados.status, function () {
+        if (novoP) checarParecidos(dados.nome + ' ' + dados.objetivo, listaParecidos('projetos'), 'projeto', salvar);
+        else salvar();
+      });
+    });
+    return f;
+  }
+
+  function cartaoCaixa(i) {
+    var c = novo('div', 'card vg-card vg-cx' + (i.pauta ? ' pauta' : ''));
+    var topo = novo('div', 'vg-tags');
+    if (i.pauta) topo.appendChild(novo('span', 'vg-tag cod', '📅 Pauta da reunião'));
+    if (i.tipo) topo.appendChild(novo('span', 'vg-tag', i.tipo));
+    if (i.assunto) topo.appendChild(novo('span', 'vg-tag', i.assunto));
+    if (i.responsavel) topo.appendChild(novo('span', 'vg-tag' + (i.responsavel === est.quem ? ' meu' : ''), '👤 ' + i.responsavel));
+    c.appendChild(topo);
+    c.appendChild(novo('div', 'vg-texto', i.texto));
+    c.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
+    if (i.linha && !vg.rev) {
+      var acoes = novo('div', 'pj-acoes'); acoes.style.marginTop = '10px';
+      var ir = novo('button', 'vg-acao', '▶ Encaminhar agora'); ir.type = 'button';
+      ir.addEventListener('click', function () { abrirReuniao(i.linha); });
+      var pt = novo('button', 'vg-acao', i.pauta ? '✕ Tirar da pauta' : '📅 Pôr na pauta'); pt.type = 'button';
+      pt.addEventListener('click', function () {
+        chamar('marcarPauta', [{ quem: est.quem, linha: i.linha, texto: i.texto, pauta: !i.pauta }], function (r) {
+          toast('✓ ' + r.mensagem);
+          chamar('painel', [], function (d) { vg.dados = d; desenharVisao(); desenharInicio(); });
+        }, pt, 'Salvando…');
+      });
+      acoes.appendChild(ir); acoes.appendChild(pt);
+      c.appendChild(acoes);
+    }
+    return c;
+  }
+
+  function campoVg(box, rotulo, valor) {
+    var d = novo('div', 'vg-campo');
+    d.appendChild(novo('span', '', rotulo));
+    d.appendChild(novo('b', valor ? '' : 'vazio', valor || '—'));
+    box.appendChild(d);
+  }
+  /* Setor (coluna "Área" do Mapa): qualquer pessoa muda; fica no Histórico. */
+  function seletorSetor(card, m, topo) {
+    var linha = novo('div', 'vg-status');
+    linha.appendChild(novo('label', '', 'Setor'));
+    var s = document.createElement('select');
+    preencher(s, (vg.dados && vg.dados.areas) || [], null, '—');
+    garantirOpcao(s, m.area); s.value = m.area || '';
+    var ok = novo('span', 'vg-ok', '');
+    s.addEventListener('change', function () {
+      var antes = m.area, novoA = s.value;
+      if (!novoA) { s.value = antes; return; }
+      ok.textContent = 'Salvando…';
+      chamar('salvarSetor', [{ quem: est.quem, linha: m.linha, chave: m.atividade, area: novoA }], function () {
+        m.area = novoA; ok.textContent = '✓ salvo';
+        var tag = topo && topo.querySelector('.vg-tag:not(.st):not(.av)');
+        if (tag) tag.textContent = novoA;
+        montarFiltros();
+        setTimeout(function () { ok.textContent = ''; }, 2500);
+      }, null, '', function () { s.value = antes || ''; ok.textContent = ''; });
+    });
+    linha.appendChild(s); linha.appendChild(ok);
+    card.appendChild(linha);
+  }
+  function seletorStatus(card, onde, item, lista, depois) {
+    var linha = novo('div', 'vg-status');
+    var l = novo('label', '', onde === 'mapa' ? 'Como está' : 'Status');
+    var s = document.createElement('select');
+    preencher(s, lista, null, '—');
+    garantirOpcao(s, item.status); s.value = item.status;
+    var ok = novo('span', 'vg-ok', '');
+    s.addEventListener('change', function () {
+      var antes = item.status, novoS = s.value;
+      if (!novoS) { s.value = antes; return; }
+      confirmarConcluido(novoS, function () {
+        ok.textContent = 'Salvando…';
+        chamar('atualizarAndamento', [{ onde: onde, linha: item.linha, chave: onde === 'mapa' ? item.atividade : item.codigo, status: novoS, quem: est.quem }], function () {
+          item.status = novoS; ok.textContent = '✓ salvo';
+          montarFiltros();
+          if (depois) depois();
+          setTimeout(function () { ok.textContent = ''; }, 2500);
+        }, null, '', function () { s.value = antes; ok.textContent = ''; });
+      }, function () { s.value = antes; });
+    });
+    linha.appendChild(l); linha.appendChild(s); linha.appendChild(ok);
+    card.appendChild(linha);
+  }
+
+  /* ---------- ligação atividade ↔ regra ---------- */
+  var SEM_REGRA = 'Não precisa de regra';
+  var uid = 0;
+  function novoId() { uid++; return 'din' + uid; }
+  function precisaAvaliar(m) { return !codigosDe(m.regra).length && m.regra !== SEM_REGRA; }
+  function incompleta(r) {
+    var nome = (r.regra || '').trim(), desc = (r.combina || '').trim();
+    return !nome || !desc || (desc.indexOf(nome) === 0 && nome.length < desc.length);
+  }
+  function recontar() {
+    if (!vg.dados) return;
+    el('vgSemRegra').textContent = vg.dados.mapa.filter(precisaAvaliar).length;
+    el('vgDescrever').textContent = vg.dados.regras.filter(incompleta).length;
+    if (!el('telaVisao').hidden) montarSub();
+  }
+  function toast(msg) {
+    var t = el('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+  function campoTextoVoz(box, rotulo, longo, valor, dica) {
+    var id = novoId();
+    var l = novo('label', '', rotulo); l.htmlFor = id; box.appendChild(l);
+    var linha = novo('div', 'comvoz');
+    var c = document.createElement(longo ? 'textarea' : 'input'); c.id = id; c.value = valor || '';
+    if (dica) c.placeholder = dica;
+    if (longo) c.rows = 3;
+    var b = novo('button', 'micmini', '🎤'); b.type = 'button'; b.setAttribute('data-ditar', id); ligarDitado(b);
+    linha.appendChild(c); linha.appendChild(b); box.appendChild(linha);
+    return c;
+  }
+  function trocarCartao(velho, m) { var n = cartaoAtividade(m); velho.replaceWith(n); recontar(); montarFiltros(); }
+
+  function blocoRegra(m, card) {
+    var box = novo('div', 'vg-rbloco');
+    box.appendChild(novo('div', 'vg-rtit', 'Regra que vale para esta atividade'));
+    var cods = codigosDe(m.regra);
+    cods.forEach(function (cod) {
+      var r = regraPorCodigo(cod);
+      var d = novo('div', 'vg-regra vg-clica');
+      if (r) d.addEventListener('click', function (ev) { if (ev.target.tagName !== 'BUTTON') irParaRegra(cod, incompleta(r)); });
+      d.appendChild(novo('span', 'vg-cod', '📘 ' + cod + (r && r.status ? ' · ' + r.status : '')));
+      d.appendChild(novo('b', 'vg-rnome', r ? (r.regra || '(regra sem nome)') : 'Este código não existe no Registro'));
+      if (r) d.appendChild(novo('span', 'vg-rtxt', r.combina || 'Ainda sem descrição.'));
+      if (r) {
+        var falta = incompleta(r);
+        var ir = novo('button', falta ? 'vg-selo' : 'vg-irregra', falta ? '⚠ falta nomear ou descrever · completar agora ›' : 'Abrir a regra ' + cod + ' ›'); ir.type = 'button';
+        ir.addEventListener('click', function () { irParaRegra(cod, falta); });
+        d.appendChild(ir);
+      }
+      box.appendChild(d);
+    });
+    if (!cods.length && m.regra === SEM_REGRA) box.appendChild(novo('div', 'vg-semregra ok', '✔ Avaliada: esta atividade não precisa de regra.'));
+    else if (!cods.length) box.appendChild(novo('div', 'vg-semregra', (m.regra ? 'Anotado na planilha: "' + m.regra + '". ' : '⚠ Ainda sem regra. ') +
+      'Escolha abaixo: ligar a uma regra, criar uma nova ou marcar que não precisa.'));
+
+    var acoes = novo('div', 'vg-acoes');
+    var area = novo('div', 'vg-painel'); area.hidden = true;
+    function abrir(qual) {
+      area.textContent = ''; area.hidden = false;
+      if (qual === 'ligar') formLigar(m, area, card);
+      if (qual === 'criar') formCriar(m, area, card);
+      if (qual === 'nao') formNao(m, area, card);
+    }
+    if (cods.length) acoes.appendChild(novo('span', 'vg-lrot', 'Esta atividade precisa de mais uma regra?'));
+    [['ligar', cods.length ? '🔗 Ligar mais uma regra que já existe' : '🔗 Ligar a uma regra que já existe'],
+     ['criar', cods.length ? '➕ Criar mais uma regra para esta atividade' : '➕ Criar regra nova'],
+     ['nao', '✔ Não precisa de regra']].forEach(function (o) {
+      if (o[0] === 'nao' && (cods.length || m.regra === SEM_REGRA)) return;
+      var b = novo('button', 'vg-acao', o[1]); b.type = 'button';
+      b.addEventListener('click', function () { abrir(o[0]); });
+      acoes.appendChild(b);
+    });
+    box.appendChild(acoes); box.appendChild(area);
+    return box;
+  }
+
+  function formLigar(m, area, card) {
+    area.appendChild(novo('div', 'vg-ptit', '🔗 Ligar a uma regra que já existe'));
+    var s = document.createElement('select');
+    var v = document.createElement('option'); v.value = ''; v.textContent = 'Escolha a regra…'; s.appendChild(v);
+    vg.dados.regras.forEach(function (r) {
+      var o = document.createElement('option'); o.value = r.codigo;
+      var d = r.combina ? ' — ' + (r.combina.length > 60 ? r.combina.slice(0, 60) + '…' : r.combina) : '';
+      o.textContent = r.codigo + ' · ' + (r.regra || '(sem nome)') + d; s.appendChild(o);
+    });
+    area.appendChild(s);
+    var prev = novo('div', 'vg-prev'); area.appendChild(prev);
+    s.addEventListener('change', function () {
+      var r = regraPorCodigo(s.value); prev.textContent = '';
+      if (!r) return;
+      prev.appendChild(novo('b', '', r.codigo + ' · ' + (r.regra || '(sem nome)')));
+      prev.appendChild(novo('span', '', r.combina || 'Ainda sem descrição.'));
+    });
+    var somar = null;
+    if (codigosDe(m.regra).length) {
+      var lb = novo('label', 'vg-check'); somar = document.createElement('input'); somar.type = 'checkbox'; somar.checked = true;
+      lb.appendChild(somar); lb.appendChild(document.createTextNode(' Manter também ' + codigosDe(m.regra).join(', ')));
+      area.appendChild(lb);
+    }
+    var ok = novo('button', 'primario', 'Ligar esta regra'); ok.type = 'button'; area.appendChild(ok);
+    ok.addEventListener('click', function () {
+      if (!s.value) { toast('Escolha a regra na lista.'); return; }
+      chamar('ligarRegra', [{ quem: est.quem, linha: m.linha, chave: m.atividade, codigo: s.value, somar: !!(somar && somar.checked) }], function (r) {
+        m.regra = r.regra; toast('✓ ' + r.mensagem); trocarCartao(card, m);
+      }, ok, 'Ligando…');
+    });
+  }
+
+  function formCriar(m, area, card) {
+    area.appendChild(novo('div', 'vg-ptit', '➕ Criar regra nova para esta atividade'));
+    area.appendChild(novo('p', 'dica', 'Ela entra no Registro como "A construir", com o próximo código, e já fica ligada a esta atividade.'));
+    var nome = campoTextoVoz(area, 'Nome da regra', false, '', 'Ex.: Quem decide o desconto para cliente');
+    ajudaNomeRegra(nome, {
+      excluir: codigosDe(m.regra), rotuloUsar: 'Ligar a',
+      usar: function (r) {
+        chamar('ligarRegra', [{ quem: est.quem, linha: m.linha, chave: m.atividade, codigo: r.codigo, somar: true }], function (res) {
+          m.regra = res.regra; toast('✓ ' + res.mensagem + ' (sem criar regra repetida)'); trocarCartao(card, m);
+        });
+      }
+    });
+    var desc = campoTextoVoz(area, 'Descrição (o que combina)', true, '', 'O que fica combinado: quem faz, quem decide, prazo…');
+    var l = novo('label', '', 'Categoria'); area.appendChild(l);
+    var cat = document.createElement('select'); preencher(cat, vg.dados.categorias, '', 'Escolha a categoria…'); area.appendChild(cat);
+    var ok = novo('button', 'primario', 'Criar regra e ligar'); ok.type = 'button'; area.appendChild(ok);
+    ok.addEventListener('click', function () {
+      pararDitado();
+      if (!nome.value.trim()) { toast('Dê um nome à regra.'); return; }
+      if (!cat.value) { toast('Escolha a categoria.'); return; }
+      function criar() {
+        chamar('criarRegraAtividade', [{ quem: est.quem, linha: m.linha, chave: m.atividade, nome: nome.value.trim(), descricao: desc.value.trim(), categoria: cat.value }], function (r) {
+          vg.dados.regras.push({ linha: 0, codigo: r.codigo, categoria: cat.value, regra: nome.value.trim(), combina: desc.value.trim(), quem: '', onde: '', status: 'A construir' });
+          m.regra = r.regra; toast('✓ ' + r.mensagem); trocarCartao(card, m);
+        }, ok, 'Criando…');
+      }
+      function usar(r) {
+        chamar('ligarRegra', [{ quem: est.quem, linha: m.linha, chave: m.atividade, codigo: r.codigo, somar: true }], function (res) {
+          m.regra = res.regra; toast('✓ ' + res.mensagem + ' (sem criar regra repetida)'); trocarCartao(card, m);
+        }, ok, 'Ligando…');
+      }
+      var outras = listaParecidos('regras').filter(function (x) { return codigosDe(m.regra).indexOf(x.item.codigo) === -1; });
+      checarParecidos(nome.value + ' ' + desc.value, outras, 'regra', criar, usar);
+    });
+  }
+
+  function formNao(m, area, card) {
+    area.appendChild(novo('div', 'vg-ptit', '✔ Esta atividade não precisa de regra'));
+    area.appendChild(novo('p', 'dica', 'Use quando a atividade é só "quem faz" (isso fica em Por cargo) e não há nada a combinar. Dá para mudar depois.'));
+    var ok = novo('button', 'primario', 'Confirmar: não precisa'); ok.type = 'button'; area.appendChild(ok);
+    ok.addEventListener('click', function () {
+      chamar('ligarRegra', [{ quem: est.quem, linha: m.linha, chave: m.atividade, naoPrecisa: true }], function (r) {
+        m.regra = r.regra; toast('✓ ' + r.mensagem); trocarCartao(card, m);
+      }, ok, 'Salvando…');
+    });
+  }
+
+  function blocoAndamento(m, card) {
+    var box = novo('div', 'vg-and');
+    box.appendChild(novo('div', 'vg-rtit', 'Andamento'));
+    seletorStatus(box, 'mapa', m, vg.dados.statusMapa, function () { m.atualizado = 'agora · ' + est.quem; });
+    var prox = novo('div', 'vg-prox');
+    prox.appendChild(novo('span', '', 'Próximo passo'));
+    prox.appendChild(novo('b', m.proximo ? '' : 'vazio', m.proximo || 'Nada anotado ainda.'));
+    box.appendChild(prox);
+    if (m.atualizado) box.appendChild(novo('small', 'vg-quando', 'Atualizado em ' + m.atualizado));
+    var b = novo('button', 'vg-editar', m.proximo ? '✏️ Atualizar o próximo passo' : '✏️ Anotar o próximo passo'); b.type = 'button';
+    var area = novo('div', 'vg-painel'); area.hidden = true;
+    b.addEventListener('click', function () {
+      b.hidden = true; area.hidden = false; area.textContent = '';
+      var t = campoTextoVoz(area, 'Próximo passo', true, m.proximo, 'Ex.: Ana testa o novo fluxo até sexta');
+      var ok = novo('button', 'primario', 'Salvar próximo passo'); ok.type = 'button'; area.appendChild(ok);
+      ok.addEventListener('click', function () {
+        pararDitado();
+        chamar('salvarAndamento', [{ quem: est.quem, linha: m.linha, chave: m.atividade, proximo: t.value.trim() }], function (r) {
+          m.proximo = t.value.trim(); m.atualizado = r.atualizado; toast('✓ Próximo passo salvo no Mapa (coluna "Próximo passo") e mostrado neste cartão.'); trocarCartao(card, m);
+        }, ok, 'Salvando…');
+      });
+    });
+    box.appendChild(b); box.appendChild(area);
+    return box;
+  }
+
+  function cartaoAtividade(m) {
+    var c = novo('div', 'card vg-card');
+    var topo = novo('div', 'vg-tags');
+    if (m.area) topo.appendChild(novo('span', 'vg-tag', m.area));
+    if (m.status) topo.appendChild(novo('span', 'vg-tag st', m.status));
+    var avaliar = null;
+    if (precisaAvaliar(m)) {
+      avaliar = novo('button', 'vg-tag av vg-tagbtn', '⚠ avaliar regra · escolher ›'); avaliar.type = 'button';
+      topo.appendChild(avaliar);
+    }
+    c.appendChild(topo);
+    c.appendChild(novo('h3', '', m.atividade));
+    seletorSetor(c, m, topo);
+    var g = novo('div', 'vg-grade');
+    campoVg(g, 'Quem faz hoje', m.quemFaz);
+    campoVg(g, 'Quem vai fazer', m.quemVai);
+    campoVg(g, 'O que muda', m.muda);
+    if (m.onde) campoVg(g, 'Onde fica registrado', m.onde);
+    c.appendChild(g);
+    if (m.proximo) {
+      var px = novo('div', 'vg-prox vg-proxtopo');
+      px.appendChild(novo('span', '', '➡ Próximo passo' + (m.atualizado ? ' · ' + m.atualizado : '')));
+      px.appendChild(novo('b', '', m.proximo));
+      c.appendChild(px);
+    }
+    var bloco = blocoRegra(m, c);
+    c.appendChild(bloco);
+    if (avaliar) avaliar.addEventListener('click', function () {
+      bloco.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      bloco.classList.remove('vg-pisca'); void bloco.offsetWidth; bloco.classList.add('vg-pisca');
+    });
+    c.appendChild(blocoAndamento(m, c));
+    if (conduz()) {
+      var ed = novo('button', 'vg-editar', '🗂 Editar a atividade no Mapa'); ed.type = 'button';
+      ed.addEventListener('click', function () { avisar(''); abrirMapa(m.linha); });
+      c.appendChild(ed);
+    }
+    return c;
+  }
+
+  function cartaoRegra(r) {
+    var c = novo('div', 'card vg-card');
+    var topo = novo('div', 'vg-tags');
+    topo.appendChild(novo('span', 'vg-tag cod', r.codigo));
+    if (r.categoria) topo.appendChild(novo('span', 'vg-tag', r.categoria));
+    if (r.status) topo.appendChild(novo('span', 'vg-tag st', r.status));
+    var area = novo('div', 'vg-painel'); area.hidden = true;
+    function abrirForm(qual) {
+      area.textContent = ''; area.hidden = false;
+      if (qual === 'completar') formCompletar(r, area, c); else formLigarAtividade(r, area, c);
+      area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (incompleta(r)) {
+      var selo = novo('button', 'vg-tag av vg-tagbtn', '⚠ falta nomear ou descrever · completar ›'); selo.type = 'button';
+      selo.addEventListener('click', function () { abrirForm('completar'); });
+      topo.appendChild(selo);
+    }
+    c.appendChild(topo);
+    c.appendChild(novo('span', 'vg-rotulo', 'Nome da regra'));
+    c.appendChild(novo('h3', '', r.regra || '(sem nome)'));
+    var dsc = novo('div', 'vg-desc');
+    dsc.appendChild(novo('span', '', 'Descrição (o que combina)'));
+    dsc.appendChild(novo('div', r.combina ? '' : 'vazio', r.combina || 'Ainda sem descrição.'));
+    c.appendChild(dsc);
+    var g = novo('div', 'vg-grade');
+    campoVg(g, 'Quem constrói', r.quem);
+    campoVg(g, 'Onde fica', r.onde);
+    c.appendChild(g);
+    var ats = ativPorCodigo(r.codigo);
+    var box = novo('div', 'vg-ligadas');
+    box.appendChild(novo('span', 'vg-lrot', ats.length ? 'Atividades ligadas a esta regra (' + ats.length + '):' : 'Nenhuma atividade ligada a esta regra ainda.'));
+    ats.forEach(function (m) {
+      var b = novo('button', 'vg-chipat', '🗂 ' + m.atividade); b.type = 'button';
+      b.addEventListener('click', function () { modoVisao('mapa'); el('vgBusca').value = m.atividade; desenharVisao(); window.scrollTo(0, 0); });
+      box.appendChild(b);
+    });
+    c.appendChild(box);
+    if (r.linha) {
+      var acoes = novo('div', 'vg-acoes');
+      var bC = novo('button', 'vg-acao' + (incompleta(r) ? ' pri' : ''), incompleta(r) ? '✍ Completar nome e descrição' : '✏️ Mudar nome ou descrição'); bC.type = 'button';
+      bC.addEventListener('click', function () { abrirForm('completar'); });
+      var bL = novo('button', 'vg-acao', '🔗 Ligar esta regra a uma atividade'); bL.type = 'button';
+      bL.addEventListener('click', function () { abrirForm('ligar'); });
+      acoes.appendChild(bC); acoes.appendChild(bL);
+      c.appendChild(acoes); c.appendChild(area);
+    }
+    seletorStatus(c, 'registro', r, vg.dados.statusRegistro);
+    if (conduz() && r.linha) {
+      var ed = novo('button', 'vg-editar', '📘 Abrir no Registro (todos os campos)'); ed.type = 'button';
+      ed.addEventListener('click', function () { avisar(''); abrirRegras(r.codigo); });
+      c.appendChild(ed);
+    }
+    if (vg.abrirCompletar === r.codigo) { vg.abrirCompletar = ''; setTimeout(function () { abrirForm('completar'); }, 50); }
+    return c;
+  }
+
+  function trocarCartaoRegra(velho, r) { var n = cartaoRegra(r); velho.replaceWith(n); recontar(); montarFiltros(); }
+
+  /* Da atividade para a regra: mostra só aquela regra (e já abre o completar, se faltar nome/descrição). */
+  function irParaRegra(cod, completar) {
+    modoVisao('regras');
+    vg.soCodigo = cod; vg.abrirCompletar = completar ? cod : '';
+    el('vgBusca').value = '';
+    desenharVisao(); window.scrollTo(0, 0);
+  }
+
+  function formCompletar(r, area, card) {
+    area.appendChild(novo('div', 'vg-ptit', '✍ Nome e descrição da regra ' + r.codigo));
+    area.appendChild(novo('p', 'dica', 'Fale ou digite. O nome é curto (como um título); a descrição diz o que fica combinado.'));
+    var nome = campoTextoVoz(area, 'Nome da regra', false, r.regra, 'Ex.: Quem cobre o atendimento quando alguém falta');
+    ajudaNomeRegra(nome, { excluir: [r.codigo] });
+    var desc = campoTextoVoz(area, 'Descrição (o que combina)', true, r.combina, 'Quem faz, quem decide, prazo…');
+    var ok = novo('button', 'primario', 'Salvar nome e descrição'); ok.type = 'button'; area.appendChild(ok);
+    ok.addEventListener('click', function () {
+      pararDitado();
+      if (!nome.value.trim()) { toast('Escreva ou fale o nome da regra.'); return; }
+      if (!desc.value.trim()) { toast('Escreva ou fale a descrição.'); return; }
+      chamar('completarRegra', [{ quem: est.quem, linha: r.linha, codigo: r.codigo, nome: nome.value.trim(), descricao: desc.value.trim() }], function (res) {
+        r.regra = res.nome; r.combina = res.descricao;
+        toast('✓ ' + res.mensagem); trocarCartaoRegra(card, r);
+      }, ok, 'Salvando…');
+    });
+  }
+
+  function formLigarAtividade(r, area, card) {
+    area.appendChild(novo('div', 'vg-ptit', '🔗 Ligar a regra ' + r.codigo + ' a uma atividade'));
+    area.appendChild(novo('p', 'dica', 'A regra soma às que a atividade já tem (nenhuma é apagada).'));
+    var s = document.createElement('select');
+    var v = document.createElement('option'); v.value = ''; v.textContent = 'Escolha a atividade…'; s.appendChild(v);
+    vg.dados.mapa.forEach(function (m) {
+      if (codigosDe(m.regra).indexOf(r.codigo) !== -1) return;
+      var o = document.createElement('option'); o.value = String(m.linha);
+      o.textContent = (m.area ? m.area + ' · ' : '') + m.atividade + (codigosDe(m.regra).length ? ' (' + codigosDe(m.regra).join(', ') + ')' : '');
+      s.appendChild(o);
+    });
+    area.appendChild(s);
+    var ok = novo('button', 'primario', 'Ligar a esta atividade'); ok.type = 'button'; area.appendChild(ok);
+    ok.addEventListener('click', function () {
+      var m = vg.dados.mapa.filter(function (x) { return String(x.linha) === s.value; })[0];
+      if (!m) { toast('Escolha a atividade na lista.'); return; }
+      chamar('ligarRegra', [{ quem: est.quem, linha: m.linha, chave: m.atividade, codigo: r.codigo, somar: true }], function (res) {
+        m.regra = res.regra; toast('✓ ' + res.mensagem); trocarCartaoRegra(card, r);
+      }, ok, 'Ligando…');
+    });
+  }
+
+  /* ---------- Nome da regra: janela de opções (começos prontos com exemplo) + "outro" livre + parecidas ---------- */
+  var MODELOS_REGRA = [
+    ['Quem decide', 'Quem decide o desconto para cliente'],
+    ['Quem faz', 'Quem faz o orçamento'],
+    ['Quem cobre', 'Quem cobre o atendimento quando alguém falta'],
+    ['Prazo para', 'Prazo para responder um pedido'],
+    ['Limite de', 'Limite de desconto sem chamar a liderança'],
+    ['Critério para', 'Critério para aceitar cliente novo'],
+    ['Como registrar', 'Como registrar uma reclamação'],
+    ['Quando chamar a liderança', 'Quando chamar a liderança na negociação']
+  ];
+  function regrasConhecidas() {
+    return (vg.dados && vg.dados.regras) || (regras.dados && regras.dados.itens) || (mapa.dados && mapa.dados.regras) || [];
+  }
+  /* o: { excluir: [códigos] ou função, usar: function (regra), rotuloUsar: 'Usar' } */
+  function ajudaNomeRegra(input, o) {
+    o = o || {};
+    var box = novo('div', 'nr-ajuda');
+    box.appendChild(novo('div', 'nr-tit', '💡 Comece por um destes e complete falando ou digitando'));
+    var chips = novo('div', 'nr-chips');
+    var ex = novo('div', 'nr-ex', 'Ex.: ' + MODELOS_REGRA[0][1]);
+    MODELOS_REGRA.forEach(function (mdl) {
+      var b = novo('button', 'nr-chip', mdl[0] + '…'); b.type = 'button';
+      b.addEventListener('click', function () {
+        var resto = input.value.trim();
+        MODELOS_REGRA.forEach(function (x) { if (resto.toLowerCase().indexOf(x[0].toLowerCase()) === 0) resto = resto.slice(x[0].length).trim(); });
+        // Texto longo (sugestão automática ou fala inteira) não vira nome: fica só o começo escolhido; o detalhe já está na Descrição.
+        if (resto.split(/\s+/).length > 5) resto = '';
+        if (resto && resto.charAt(0) === resto.charAt(0).toUpperCase() && resto.charAt(1) !== resto.charAt(1).toUpperCase()) resto = resto.charAt(0).toLowerCase() + resto.slice(1);
+        input.value = mdl[0] + ' ' + resto;
+        ex.textContent = 'Ex.: ' + mdl[1];
+        input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+        atualizar();
+      });
+      b.addEventListener('mouseenter', function () { ex.textContent = 'Ex.: ' + mdl[1]; });
+      chips.appendChild(b);
+    });
+    var outro = novo('button', 'nr-chip outro', '✍ Outro: escrever do meu jeito'); outro.type = 'button';
+    outro.addEventListener('click', function () {
+      ex.textContent = 'Escreva ou fale o nome como preferir: um título curto do que fica combinado.';
+      input.focus(); atualizar();
+    });
+    chips.appendChild(outro);
+    box.appendChild(chips); box.appendChild(ex);
+    var longo = novo('div', 'nr-longo'); longo.hidden = true; box.appendChild(longo);
+    var par = novo('div', 'nr-par'); box.appendChild(par);
+    function atualizar() {
+      var t = input.value.trim();
+      var n = t ? t.split(/\s+/).length : 0;
+      longo.hidden = n <= 9;
+      longo.textContent = 'O nome ficou longo (' + n + ' palavras). Deixe só o título; o detalhe vai na Descrição.';
+      par.textContent = '';
+      if (palavras(t).length < 1) return;
+      var fora = typeof o.excluir === 'function' ? o.excluir() : (o.excluir || []);
+      var achadas = regrasConhecidas().filter(function (r) { return fora.indexOf(r.codigo) === -1; })
+        .map(function (r) { return { r: r, s: semelhanca(t, (r.regra || '') + ' ' + (r.combina || '')) }; })
+        .filter(function (x) { return x.s >= 0.5; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+      if (!achadas.length) return;
+      par.appendChild(novo('div', 'nr-tit', '⧉ Já existe regra parecida — confira para não repetir:'));
+      achadas.forEach(function (x) {
+        var d = novo(o.usar ? 'button' : 'div', 'dlg-item'); if (o.usar) d.type = 'button';
+        d.appendChild(novo('b', '', (o.usar ? (o.rotuloUsar || 'Usar') + ' ' : '') + x.r.codigo + ' · ' + (x.r.regra || '(sem nome)') + (o.usar ? ' ›' : '')));
+        if (x.r.combina) d.appendChild(document.createTextNode(x.r.combina.length > 120 ? x.r.combina.slice(0, 120) + '…' : x.r.combina));
+        if (o.usar) d.addEventListener('click', function () { o.usar(x.r); });
+        par.appendChild(d);
+      });
+    }
+    input.addEventListener('input', atualizar);
+    input._nr = atualizar;
+    var ancora = input.parentNode && input.parentNode.classList.contains('comvoz') ? input.parentNode : input;
+    ancora.parentNode.insertBefore(box, ancora.nextSibling);
+    atualizar();
+    return box;
+  }
+  /* Campos fixos: formulário do Registro e "Criar regra nova" no formulário do Mapa */
+  ajudaNomeRegra(el('rRegra'), {
+    excluir: function () { return regras.edit ? [regras.edit.codigo] : []; }, rotuloUsar: 'Abrir',
+    usar: function (r) {
+      var it = ((regras.dados && regras.dados.itens) || []).filter(function (x) { return x.codigo === r.codigo; })[0];
+      if (it) { editarRegra(it); avisar('Abri ' + r.codigo + ', que já existe: complete ou corrija em vez de criar outra.', 'ok'); }
+    }
+  });
+  ajudaNomeRegra(el('mNovaNome'), {
+    excluir: function () { return mapa.atuais || []; }, rotuloUsar: 'Ligar a',
+    usar: function (r) {
+      modoRegra('ligar'); garantirOpcao(el('mRegra'), r.codigo); el('mRegra').value = r.codigo;
+      el('mRegra').dispatchEvent(new Event('change'));
+      el('mNovaNome').value = ''; toast('Escolhida a regra ' + r.codigo + ', que já existe. Toque em Salvar.');
+    }
+  });
+</script>
+</body>
+</html>
