@@ -149,7 +149,8 @@
   .destino-titulo { text-align: left; font-size: 13px; font-weight: 700; color: #56565a; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
   .destino { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .dest { background: #f4f4f5; color: #2d2d2d; border: 2px solid transparent; text-align: left; padding: 11px 10px; font-weight: 400; line-height: 1.25; }
-  .dest .dico { font-size: 22px; display: block; margin-bottom: 3px; }
+  .dest .dico { display: block; margin-bottom: 3px; color: #f7631b; }
+  .dest .dico svg { width: 24px; height: 24px; }
   .dest b { display: block; font-size: 14.5px; }
   .dest small { display: block; font-size: 12px; color: #6b6b70; margin-top: 2px; }
   .dest.on { background: #fff1e6; border-color: #f7631b; }
@@ -501,6 +502,7 @@
   .abas button[data-aba="regras"]   { --c: #d9a066; } /* marrom-dourado — papel, regra, arquivo */
   .abas button[data-aba="cargo"]    { --c: #f783ac; } /* rosa — pessoas */
   .abas button[data-aba="projetos"] { --c: #ffd43b; } /* amarelo-ouro — meta, conquista */
+  body.inicio .abas button { --c: #ff8a3d; } /* na primeira página todos os símbolos em laranja LIEN */
   .abas button .ni { color: var(--c, #c9c9cc); }
   .abas button.ativa { color: var(--c, #ffb27a); }
   .abas button.ativa .ni { background: var(--c, #f7631b); color: #2d2d2d; box-shadow: 0 4px 12px -3px var(--c, rgba(247,99,27,.55)); }
@@ -593,7 +595,6 @@
       </div>
     </div>
     <div class="card centro" id="reg1">
-      <div class="progresso ini-prog">🎤 Registrar · vai para a Caixa de entrada</div>
       <h2 id="pergunta">O que aconteceu?</h2>
       <p class="sub">Toque no microfone e conte como contaria para uma colega.</p>
       <button type="button" class="micbig" id="btnMic" hidden><span class="icone">🎤</span></button>
@@ -601,8 +602,8 @@
       <textarea id="fala" placeholder="O que você falar aparece aqui. Também dá para digitar."></textarea>
       <div class="destino-titulo">Para onde vai?</div>
       <div class="destino">
-        <button type="button" class="dest on" id="destCaixa" aria-pressed="true"><span class="dico">📥</span><b>Caixa de entrada</b><small>Fica guardado e é organizado depois</small></button>
-        <button type="button" class="dest" id="destReuniao" aria-pressed="false"><span class="dico">📅</span><b>Reunião semanal</b><small>Entra na pauta da próxima reunião</small></button>
+        <button type="button" class="dest on" id="destCaixa" aria-pressed="true"><span class="dico" data-ic="caixa"></span><b>Caixa de entrada</b><small>Fica guardado e é organizado depois</small></button>
+        <button type="button" class="dest" id="destReuniao" aria-pressed="false"><span class="dico" data-ic="reuniao"></span><b>Reunião semanal</b><small>Entra na pauta da próxima reunião</small></button>
       </div>
       <input type="checkbox" id="chkReuniao" hidden>
       <p class="dica" id="destDica" hidden>Marquei <b>Reunião semanal</b> porque você falou em reunião ou pauta. Se não for, toque em Caixa de entrada.</p>
@@ -626,7 +627,7 @@
     </div>
     <button type="button" class="pautabtn" id="btnPauta" hidden></button>
     <div class="card" id="listaPauta" hidden></div>
-    <div class="card ini-abas">
+    <div class="card ini-abas" hidden>
       <div class="progresso" id="iniProg" hidden></div>
       <div class="destinos ini-grade" id="abasGrade"></div>
       <div class="linha">
@@ -851,6 +852,7 @@
   function icone(nome) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES[nome] || '') + '</svg>';
   }
+  document.querySelectorAll('.dico[data-ic]').forEach(function (s) { s.innerHTML = icone(s.getAttribute('data-ic')); });
   var ABAS_APP = {
     caixa: { nome: 'Caixa de entrada', desc: 'O que a equipe registrou e ainda espera a reunião semanal.', unid: ['item esperando', 'itens esperando'], novo: '🎤 Registrar' },
     reuniao: { nome: 'Reunião semanal', desc: 'Pauta acumulada, condução item por item e o que já foi decidido.', unid: ['item para a reunião', 'itens para a reunião'], novo: '🎤 Pôr na pauta' },
