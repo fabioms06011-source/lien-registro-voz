@@ -473,6 +473,23 @@
   .falta-msg { color: #b42318; background: #fdecec; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 6px 10px; margin-top: 6px; }
   .aviso-acao { display: block; width: 100%; margin-top: 8px; background: #fff; color: #166534; border: 1px solid #a7d8b5; font-size: 14px; font-weight: 700; padding: 9px; border-radius: 10px; }
   .aviso.erro .aviso-acao { color: #b42318; border-color: #f3b4ae; }
+  .pauta-dest { margin-top: 10px; background: #fff7f0; border: 1px solid #ffd8bf; border-radius: 12px; padding: 10px 12px; text-align: left; }
+  .pauta-dest-tit { font-weight: 800; color: #c4520a; font-size: 14px; margin-bottom: 8px; }
+  .pauta-dest-vazia { margin: 0; font-size: 13px; color: #56565a; }
+  .pauta-dest .vg-acao { width: 100%; margin-top: 4px; }
+  /* Projetos */
+  .pj-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .pj-acoes[hidden] { display: none; }
+  .pj-ligado { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: #56565a; }
+  .pj-cod { width: auto; background: #fff; color: #c4520a; border: 1px solid #f7a46b; border-radius: 999px; font-size: 12.5px; font-weight: 700; padding: 5px 10px; }
+  .pj-cod.txt { color: #2d2d2d; border-color: #dcdcdf; font-weight: 600; }
+  .vg-tag.pj-vencido { background: #fdecec; color: #b42318; border-color: #f3b4ae; font-weight: 700; }
+  .pj-atrasado { border-left-color: #d92d20 !important; }
+  .pj-hist { margin-top: 10px; font-size: 13px; }
+  .pj-hist summary { cursor: pointer; color: #56565a; font-weight: 700; padding: 6px 0; }
+  .pj-hitem { border-left: 2px solid #e2e2e5; padding: 4px 0 6px 10px; margin: 4px 0; }
+  .pj-hitem small { color: #8a8a90; display: block; }
+  input[type=date] { width: 100%; }
   .link-sutil { background: none; color: #c4520a; font-weight: 700; font-size: 14px; margin-top: 10px; padding: 8px; width: 100%; }
   /* Janela de opções do nome da regra */
   .nr-ajuda { background: #fafafa; border: 1px solid #e7e7ea; border-radius: 12px; padding: 9px 10px; margin-top: 6px; text-align: left; }
@@ -561,6 +578,7 @@
       </div>
       <input type="checkbox" id="chkReuniao" hidden>
       <p class="dica" id="destDica" hidden>Marquei <b>Reunião semanal</b> porque você falou em reunião ou pauta. Se não for, toque em Caixa de entrada.</p>
+      <div class="pauta-dest" id="pautaDest" hidden></div>
       <div class="linha">
         <button type="button" class="secundario limpar" id="btnLimpar">🗑 Limpar</button>
         <button type="button" class="primario" id="btnInterpretar">Enviar ✓</button>
@@ -813,7 +831,7 @@
     mapa: { nome: 'Mapa das atividades', desc: 'Cada atividade: quem faz, o que muda, a regra que vale e como está.', unid: ['atividade', 'atividades'], novo: '➕ Nova atividade' },
     regras: { nome: 'Registro', desc: 'As regras combinadas: nome, descrição, quem constrói e status.', unid: ['regra', 'regras'], novo: '➕ Nova regra' },
     cargo: { nome: 'Por cargo', desc: 'O que é de cada pessoa, o que decide e como está o desenvolvimento.', unid: ['cargo', 'cargos'], novo: '' },
-    projetos: { nome: 'Projetos', desc: 'Assuntos da reunião que viraram projeto, com responsável e próximo passo.', unid: ['projeto', 'projetos'], novo: '➕ Novo projeto' }
+    projetos: { nome: 'Projetos', desc: 'Assuntos grandes da gestão: responsável, status, prazo, próximo passo e o que está ligado.', unid: ['projeto', 'projetos'], novo: '➕ Novo projeto' }
   };
   var est = { cfg: null, quem: '', pendentes: [], idx: 0, tri: null, destino: '', visao: null };
 
@@ -839,8 +857,9 @@
     window.scrollTo(0, 0);
   }
   /* Campo obrigatório vazio: leva a pessoa até ele, contorna em vermelho e diz o que falta logo abaixo. */
-  function faltou(id, texto) {
-    var c = el(id); if (!c) { avisar(texto); return; }
+  function faltou(id, texto) { return faltouEm(el(id), texto); }
+  function faltouEm(c, texto) {
+    if (!c) { avisar(texto); return; }
     document.querySelectorAll('.falta-msg').forEach(function (m) { m.remove(); });
     var alvo = c.parentNode && c.parentNode.classList.contains('comvoz') ? c.parentNode : c;
     var msg = novo('div', 'falta-msg', '⚠ ' + texto);
@@ -962,6 +981,7 @@
     var n = itens.length;
     el('btnPauta').hidden = !n;
     el('btnPauta').textContent = '📅 ' + n + (n === 1 ? ' item' : ' itens') + ' na pauta da próxima reunião ' + (el('listaPauta').hidden ? '▾' : '▴');
+    desenharPautaDestino();
     if (!n) el('listaPauta').hidden = true;
     el('listaPauta').textContent = '';
     itens.forEach(function (i) {
@@ -970,6 +990,27 @@
       var s = document.createElement('small'); s.textContent = i.data + ' · ' + i.quem; d.appendChild(s);
       el('listaPauta').appendChild(d);
     });
+  }
+  /* Ao escolher "Reunião semanal", a pauta acumulada abre ali mesmo, com atalho para conduzir a reunião. */
+  function desenharPautaDestino() {
+    var box = el('pautaDest'), r = el('chkReuniao').checked, itens = est.pauta || [];
+    var n = itens.length;
+    var sub = el('destReuniao').querySelector('small');
+    if (sub) sub.textContent = n ? 'Entra na pauta · já ' + (n === 1 ? 'tem 1 item' : 'tem ' + n + ' itens') : 'Entra na pauta da próxima reunião';
+    box.hidden = !r; box.textContent = '';
+    if (!r) return;
+    box.appendChild(novo('div', 'pauta-dest-tit', '📅 Pauta da próxima reunião' + (n ? ' · ' + n + (n === 1 ? ' item' : ' itens') : '')));
+    if (!n) box.appendChild(novo('p', 'pauta-dest-vazia', 'A pauta está vazia. O que você enviar agora será o primeiro item.'));
+    itens.forEach(function (i) {
+      var d = novo('div', 'pautaitem', i.texto);
+      d.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
+      box.appendChild(d);
+    });
+    if (n) {
+      var ir = novo('button', 'vg-acao pri', '▶ Abrir a reunião com a pauta'); ir.type = 'button';
+      ir.addEventListener('click', function () { avisar(''); abrirReuniao(); });
+      box.appendChild(ir);
+    }
   }
   el('btnPauta').addEventListener('click', function () {
     el('listaPauta').hidden = !el('listaPauta').hidden; mostrarPauta(est.pauta || []);
@@ -985,6 +1026,7 @@
     el('destReuniao').classList.toggle('on', r); el('destReuniao').setAttribute('aria-pressed', String(r));
     el('destDica').hidden = !(auto && r);
     if (!el('btnInterpretar').disabled) el('btnInterpretar').textContent = r ? 'Enviar para a reunião ✓' : 'Enviar para a Caixa ✓';
+    desenharPautaDestino();
   }
   el('destCaixa').addEventListener('click', function () { el('chkReuniao').checked = false; reuniaoManual = true; pintarDestino(); });
   el('destReuniao').addEventListener('click', function () { el('chkReuniao').checked = true; reuniaoManual = true; pintarDestino(); });
@@ -1374,7 +1416,8 @@
     var extra = {
       mapa: d ? d.mapa.filter(precisaAvaliar).length : 0,
       regras: d ? d.regras.filter(incompleta).length : 0,
-      projetos: d ? d.projetos.filter(function (p) { return p.status === 'Em andamento'; }).length : 0
+      projetos: d ? d.projetos.filter(function (p) { return p.status === 'Em andamento'; }).length : 0,
+      atrasados: d ? d.projetos.filter(function (p) { return p.atrasado; }).length : 0
     };
     /* Mesmo modelo da tela da reunião: botões com o nome exato da aba e uma linha pequena com a contagem. */
     var linhaN = {
@@ -1382,7 +1425,7 @@
       mapa: n.mapa + ' atividades' + (extra.mapa ? ' · ⚠ ' + extra.mapa + ' avaliar regra' : ''),
       regras: n.regras + ' regras' + (extra.regras ? ' · ✍ ' + extra.regras + ' a descrever' : ''),
       cargo: n.cargo + ' cargos',
-      projetos: n.projetos + ' projetos' + (extra.projetos ? ' · ' + extra.projetos + ' em andamento' : '')
+      projetos: n.projetos + ' projetos' + (extra.projetos ? ' · ' + extra.projetos + ' em andamento' : '') + (extra.atrasados ? ' · ⚠ ' + extra.atrasados + ' com prazo vencido' : '')
     };
     ['caixa', 'mapa', 'regras', 'cargo', 'projetos'].forEach(function (k) {
       var b = novo('button', k === 'caixa' && n.caixa ? 'escolhido' : ''); b.type = 'button';
@@ -1874,7 +1917,7 @@
   function montarFiltros() {
     if (!vg.dados) return;
     var semFiltro = vg.modo === 'caixa';
-    el('vgStatus').hidden = semFiltro; el('vgGrupo').hidden = semFiltro || vg.modo === 'cargo' || vg.modo === 'projetos';
+    el('vgStatus').hidden = semFiltro; el('vgGrupo').hidden = semFiltro || vg.modo === 'cargo';
     if (semFiltro) return;
     var base = itensDaAba(), lista = {
       mapa: vg.dados.statusMapa, regras: vg.dados.statusRegistro, cargo: vg.dados.statusCargo, projetos: vg.dados.statusProjeto
@@ -1887,6 +1930,10 @@
       b.addEventListener('click', function () { vg.status = s; montarFiltros(); desenharVisao(); });
       box.appendChild(b);
     });
+    if (vg.modo === 'projetos') {
+      var resps = []; vg.dados.projetos.forEach(function (p) { if (p.responsavel && resps.indexOf(p.responsavel) === -1) resps.push(p.responsavel); });
+      preencher(el('vgGrupo'), resps, vg.grupo, 'Todos os responsáveis');
+    }
     if (vg.modo === 'mapa' || vg.modo === 'regras') {
       var mapaModo = vg.modo === 'mapa';
       preencher(el('vgGrupo'), mapaModo ? vg.dados.areas : vg.dados.categorias, vg.grupo, mapaModo ? 'Todas as áreas' : 'Todas as categorias');
@@ -1915,7 +1962,7 @@
       return u;
     }
     if (vg.modo === 'cargo') return [i.cargo, i.finalidade, i.escopo, i.decide, i.desenvolvimento, i.mantem, i.status, i.proximo].join(' ');
-    return [i.codigo, i.nome, i.origem, i.objetivo, i.responsavel, i.status, i.proximo].join(' ');
+    return [i.codigo, i.nome, i.origem, i.objetivo, i.responsavel, i.status, i.proximo, i.prazo, i.ligado].join(' ');
   }
   function itensFiltrados() {
     var q = el('vgBusca').value.trim().toLowerCase();
@@ -1923,6 +1970,7 @@
       if (vg.status && i.status !== vg.status) return false;
       if (vg.grupo && vg.modo === 'mapa' && i.area !== vg.grupo) return false;
       if (vg.grupo && vg.modo === 'regras' && i.categoria !== vg.grupo) return false;
+      if (vg.grupo && vg.modo === 'projetos' && i.responsavel !== vg.grupo) return false;
       return !q || textoBusca(i).toLowerCase().indexOf(q) !== -1;
     });
   }
@@ -2036,11 +2084,12 @@
 
   /* ---------- Projetos ---------- */
   function cartaoProjeto(p) {
-    var card = novo('div', 'card vg-card');
+    var card = novo('div', 'card vg-card' + (p.atrasado ? ' pj-atrasado' : ''));
     var topo = novo('div', 'vg-tags');
     topo.appendChild(novo('span', 'vg-tag cod', p.codigo));
     if (p.status) topo.appendChild(novo('span', 'vg-tag st', p.status));
     if (p.responsavel) topo.appendChild(novo('span', 'vg-tag' + (p.responsavel === est.quem ? ' meu' : ''), '👤 ' + p.responsavel));
+    if (p.prazo) topo.appendChild(novo('span', 'vg-tag' + (p.atrasado ? ' pj-vencido' : ''), (p.atrasado ? '⚠ prazo vencido · ' : '📅 até ') + p.prazo));
     card.appendChild(topo);
     card.appendChild(novo('h3', '', p.nome || '(sem nome)'));
     var dsc = novo('div', 'vg-desc');
@@ -2051,30 +2100,93 @@
     px.appendChild(novo('span', '', '➡ Próximo passo' + (p.atualizado ? ' · ' + p.atualizado : '')));
     px.appendChild(novo('b', p.proximo ? '' : 'vazio', p.proximo || 'Nada anotado ainda.'));
     card.appendChild(px);
-    if (p.origem) card.appendChild(novo('small', 'vg-quando', 'Origem: ' + p.origem + (p.criado ? ' · criado em ' + p.criado : '')));
+    /* Regras e atividades ligadas: cada código vira um atalho para a regra */
+    if (p.ligado) {
+      var lg = novo('div', 'pj-ligado');
+      lg.appendChild(novo('span', '', '🔗 Ligado a: '));
+      p.ligado.split(/\s*,\s*/).forEach(function (c) {
+        var cod = c.trim(); if (!cod) return;
+        var r = /^R\s*\d+$/i.test(cod) ? regraPorCodigo(cod.replace(/\s+/g, '').toUpperCase()) : null;
+        if (r) {
+          var b = novo('button', 'pj-cod', cod.toUpperCase() + ' · ' + (r.regra || '(sem nome)')); b.type = 'button';
+          b.addEventListener('click', function () { irParaRegra(r.codigo); });
+          lg.appendChild(b);
+        } else lg.appendChild(novo('span', 'pj-cod txt', cod));
+      });
+      card.appendChild(lg);
+    }
+    if (p.origem || p.criado) card.appendChild(novo('small', 'vg-quando', [p.origem ? 'Origem: ' + p.origem : '', p.criado ? 'criado em ' + p.criado : ''].filter(Boolean).join(' · ')));
+    /* Trajetória: últimas mudanças registradas no Histórico */
+    if (p.historico && p.historico.length) {
+      var det = document.createElement('details'); det.className = 'pj-hist';
+      det.appendChild(novo('summary', '', '🕘 Histórico do projeto (' + p.historico.length + ')'));
+      p.historico.forEach(function (h) {
+        var li = novo('div', 'pj-hitem');
+        li.appendChild(novo('small', '', h.quando + ' · ' + h.quem + ' · ' + h.campo));
+        li.appendChild(novo('div', '', h.campo === 'Criado' ? h.depois : (h.antes ? h.antes + ' → ' : '') + (h.depois || '(apagado)')));
+        det.appendChild(li);
+      });
+      card.appendChild(det);
+    }
     var area = novo('div');
-    var ed = novo('button', 'vg-acao pri', '✏️ Atualizar o projeto'); ed.type = 'button'; ed.style.marginTop = '10px';
-    ed.addEventListener('click', function () { ed.hidden = true; area.textContent = ''; area.appendChild(formProjeto(p, card)); });
-    card.appendChild(ed); card.appendChild(area);
+    var acoes = novo('div', 'pj-acoes');
+    var passo = novo('button', 'vg-acao pri', '➡ Anotar o próximo passo'); passo.type = 'button';
+    var ed = novo('button', 'vg-acao', '✏️ Editar o projeto'); ed.type = 'button';
+    passo.addEventListener('click', function () { acoes.hidden = true; area.textContent = ''; area.appendChild(formPassoProjeto(p, card)); });
+    ed.addEventListener('click', function () { acoes.hidden = true; area.textContent = ''; area.appendChild(formProjeto(p, card)); });
+    acoes.appendChild(passo); acoes.appendChild(ed);
+    card.appendChild(acoes); card.appendChild(area);
     return card;
+  }
+  function recarregarProjetos(msg) {
+    toast('✓ ' + msg);
+    el('vgNovo').hidden = true; el('vgNovo').textContent = '';
+    chamar('painel', [], function (d) { vg.dados = d; modoVisao('projetos'); desenharInicio(); });
+  }
+  /* Atualização rápida do dia a dia: próximo passo + status, sem abrir o formulário inteiro. */
+  function formPassoProjeto(p, card) {
+    var f = novo('div', 'vg-painel');
+    f.appendChild(novo('div', 'vg-ptit', '➡ ' + p.codigo + ' · próximo passo'));
+    var prox = campoTextoVoz(f, 'O que vem agora (quem faz o quê, até quando)', true, '', 'Ex.: Isadora manda a proposta para a seguradora até quinta');
+    f.appendChild(novo('label', '', 'Status'));
+    var st = document.createElement('select'); preencher(st, vg.dados.statusProjeto, p.status || 'Em andamento');
+    if (p.status === 'A iniciar') st.value = 'Em andamento';
+    f.appendChild(st);
+    var lin = novo('div', 'linha');
+    var canc = novo('button', 'secundario', 'Cancelar'); canc.type = 'button';
+    var ok = novo('button', 'primario', 'Salvar o passo'); ok.type = 'button';
+    lin.appendChild(canc); lin.appendChild(ok); f.appendChild(lin);
+    canc.addEventListener('click', function () { pararDitado(); card.replaceWith(cartaoProjeto(p)); });
+    ok.addEventListener('click', function () {
+      pararDitado();
+      if (!prox.value.trim()) { faltouEm(prox, 'Fale ou escreva o próximo passo.'); return; }
+      var dados = { proximo: prox.value.trim(), status: st.value };
+      confirmarConcluido(dados.status, function () {
+        chamar('salvarProjeto', [{ quem: est.quem, linha: p.linha, chave: p.codigo, dados: dados }],
+          function (r) { recarregarProjetos(r.mensagem); }, ok, 'Salvando…');
+      });
+    });
+    return f;
   }
   function formProjeto(p, card) {
     var novoP = !p;
     var f = novo('div', novoP ? 'card vg-painel' : 'vg-painel');
     f.appendChild(novo('div', 'vg-ptit', novoP ? '🚀 Novo projeto' : '✏️ ' + p.codigo + ' · ' + p.nome));
-    if (novoP) f.appendChild(novo('p', 'dica', 'Use para um assunto grande que precisa de etapas, responsável e acompanhamento. Entra na aba Projetos como "A iniciar".'));
+    if (novoP) f.appendChild(novo('p', 'dica', 'Use para um assunto grande que precisa de etapas, responsável, prazo e acompanhamento. Entra na aba Projetos.'));
     var nome = campoTextoVoz(f, 'Nome do projeto', false, p ? p.nome : '', 'Ex.: Implantar o novo fluxo de renovação');
-    var obj = campoTextoVoz(f, 'Objetivo', true, p ? p.objetivo : '', 'O que o projeto precisa entregar');
+    var obj = campoTextoVoz(f, 'Objetivo — o que precisa entregar', true, p ? p.objetivo : '', 'Ex.: Toda renovação com responsável e prazo no sistema');
     f.appendChild(novo('label', '', 'Responsável'));
-    var resp = document.createElement('select'); preencher(resp, ['A definir'].concat(est.cfg.pessoas), p ? p.responsavel : 'A definir');
+    var resp = document.createElement('select'); preencher(resp, ['A definir'].concat(est.cfg.pessoas, ['Sócios']), p ? p.responsavel : 'A definir');
     garantirOpcao(resp, p ? p.responsavel : ''); if (p && p.responsavel) resp.value = p.responsavel;
     f.appendChild(resp);
+    f.appendChild(novo('label', '', 'Status'));
+    var st = document.createElement('select'); preencher(st, vg.dados.statusProjeto, p ? p.status : 'A iniciar'); f.appendChild(st);
+    var lp = novo('label', '', 'Prazo'); lp.appendChild(novo('small', '', ' — opcional')); f.appendChild(lp);
+    var prazo = document.createElement('input'); prazo.type = 'date'; prazo.value = p ? (p.prazoIso || '') : ''; f.appendChild(prazo);
     var prox = campoTextoVoz(f, 'Próximo passo', true, p ? p.proximo : '', 'Ex.: Gabriel levanta os custos até sexta');
-    var st = null;
-    if (!novoP) {
-      f.appendChild(novo('label', '', 'Status'));
-      st = document.createElement('select'); preencher(st, vg.dados.statusProjeto, p.status); f.appendChild(st);
-    }
+    var lig = campoTextoVoz(f, 'Ligado a — regras ou atividades (opcional)', false, p ? p.ligado : '', 'Ex.: R3, R14, Cotação de seguro novo');
+    var dicaLig = novo('p', 'dica', 'Use os códigos do Registro (R1, R2…) e/ou o nome da atividade do Mapa, separados por vírgula.');
+    f.appendChild(dicaLig);
     var lin = novo('div', 'linha');
     var canc = novo('button', 'secundario', 'Cancelar'); canc.type = 'button';
     var ok = novo('button', 'primario', novoP ? 'Criar projeto' : 'Salvar'); ok.type = 'button';
@@ -2085,15 +2197,12 @@
     });
     ok.addEventListener('click', function () {
       pararDitado();
-      if (!nome.value.trim()) { toast('Dê um nome ao projeto.'); return; }
-      var dados = { nome: nome.value.trim(), objetivo: obj.value.trim(), responsavel: resp.value, proximo: prox.value.trim() };
-      if (st) dados.status = st.value;
+      if (!nome.value.trim()) { faltouEm(nome, 'Dê um nome ao projeto.'); return; }
+      var dados = { nome: nome.value.trim(), objetivo: obj.value.trim(), responsavel: resp.value, status: st.value,
+                    proximo: prox.value.trim(), prazo: prazo.value, ligado: lig.value.trim() };
       function salvar() {
-        chamar('salvarProjeto', [{ quem: est.quem, linha: novoP ? 0 : p.linha, chave: novoP ? '' : p.codigo, dados: dados }], function (r) {
-          toast('✓ ' + r.mensagem);
-          el('vgNovo').hidden = true; el('vgNovo').textContent = '';
-          chamar('painel', [], function (d) { vg.dados = d; modoVisao('projetos'); });
-        }, ok, 'Salvando…');
+        chamar('salvarProjeto', [{ quem: est.quem, linha: novoP ? 0 : p.linha, chave: novoP ? '' : p.codigo, dados: dados }],
+          function (r) { recarregarProjetos(r.mensagem); }, ok, 'Salvando…');
       }
       confirmarConcluido(dados.status, function () {
         if (novoP) checarParecidos(dados.nome + ' ' + dados.objetivo, listaParecidos('projetos'), 'projeto', salvar);
