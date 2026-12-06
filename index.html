@@ -2149,12 +2149,18 @@
   ];
   function cartaoCargo(c) {
     var card = novo('div', 'card vg-card');
+    /* Cor de cada pessoa (a mesma da capa): faixa à esquerda, fundo suave e nome na cor */
+    var CORES_CARGO = { Carla: '#e64980', Gabriel: '#1d63b8', Henrique: '#5a45b0', Isadora: '#b83280', Vanice: '#0b7f78' };
+    var corCargo = '';
+    Object.keys(CORES_CARGO).forEach(function (n) { if (!corCargo && String(c.cargo || '').toLowerCase().indexOf(n.toLowerCase()) !== -1) corCargo = CORES_CARGO[n]; });
+    if (corCargo) { card.style.borderLeft = '6px solid ' + corCargo; card.style.background = corCargo + '12'; }
     var topo = novo('div', 'vg-tags');
     if (ehMinhaLinha(c)) topo.appendChild(novo('span', 'vg-tag meu', '👤 a sua linha'));
     if (c.status) topo.appendChild(novo('span', 'vg-tag st', c.status));
     if (c.confirmado) topo.appendChild(novo('span', 'vg-tag', 'Confirmado: ' + c.confirmado));
     card.appendChild(topo);
-    card.appendChild(novo('h3', '', c.cargo));
+    var h3c = novo('h3', '', c.cargo); if (corCargo) h3c.style.color = corCargo;
+    card.appendChild(h3c);
     CAMPOS_CARGO_APP.forEach(function (f) {
       var box = novo('div', 'cg-campo');
       var rot = novo('div', 'cg-rot'); rot.appendChild(novo('span', '', f[1]));
