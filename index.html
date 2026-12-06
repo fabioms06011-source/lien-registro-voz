@@ -493,6 +493,17 @@
   .reu-dec { border-left-color: #22a052 !important; }
   .reu-dec-txt { margin: 6px 0 4px; font-size: 14.5px; }
   .abas button { font-size: 10.5px; }
+  /* Cada símbolo da barra de baixo com a sua cor (sem vermelho/verde, que ficam para erro/sucesso) */
+  .abas button[data-aba="inicio"]   { --c: #ff8a3d; } /* laranja LIEN — a porta de entrada */
+  .abas button[data-aba="caixa"]    { --c: #4dabf7; } /* azul — entrada, recebimento */
+  .abas button[data-aba="reuniao"]  { --c: #9775fa; } /* roxo — encontro e decisão */
+  .abas button[data-aba="mapa"]     { --c: #22c3b0; } /* verde-petróleo — caminho, território */
+  .abas button[data-aba="regras"]   { --c: #d9a066; } /* marrom-dourado — papel, regra, arquivo */
+  .abas button[data-aba="cargo"]    { --c: #f783ac; } /* rosa — pessoas */
+  .abas button[data-aba="projetos"] { --c: #ffd43b; } /* amarelo-ouro — meta, conquista */
+  .abas button .ni { color: var(--c, #c9c9cc); }
+  .abas button.ativa { color: var(--c, #ffb27a); }
+  .abas button.ativa .ni { background: var(--c, #f7631b); color: #2d2d2d; box-shadow: 0 4px 12px -3px var(--c, rgba(247,99,27,.55)); }
   /* Projetos */
   .pj-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .pj-acoes[hidden] { display: none; }
@@ -616,12 +627,7 @@
     <button type="button" class="pautabtn" id="btnPauta" hidden></button>
     <div class="card" id="listaPauta" hidden></div>
     <div class="card ini-abas">
-      <div class="progresso" id="iniProg">Abas da planilha</div>
-      <div class="item">
-        <div class="meta">Ferramenta de Gestão LIEN</div>
-        <div class="texto">Escolha a aba que você quer ver, revisar um por um ou editar.</div>
-      </div>
-      <label>Qual aba abrir?</label>
+      <div class="progresso" id="iniProg" hidden></div>
       <div class="destinos ini-grade" id="abasGrade"></div>
       <div class="linha">
         <button type="button" class="primario" id="iniReuniao">▶ Revisar a Caixa na reunião semanal</button>
@@ -2377,6 +2383,29 @@
     d.appendChild(novo('b', valor ? '' : 'vazio', valor || '—'));
     box.appendChild(d);
   }
+  /* Setor (coluna "Área" do Mapa): qualquer pessoa muda; fica no Histórico. */
+  function seletorSetor(card, m, topo) {
+    var linha = novo('div', 'vg-status');
+    linha.appendChild(novo('label', '', 'Setor'));
+    var s = document.createElement('select');
+    preencher(s, (vg.dados && vg.dados.areas) || [], null, '—');
+    garantirOpcao(s, m.area); s.value = m.area || '';
+    var ok = novo('span', 'vg-ok', '');
+    s.addEventListener('change', function () {
+      var antes = m.area, novoA = s.value;
+      if (!novoA) { s.value = antes; return; }
+      ok.textContent = 'Salvando…';
+      chamar('salvarSetor', [{ quem: est.quem, linha: m.linha, chave: m.atividade, area: novoA }], function () {
+        m.area = novoA; ok.textContent = '✓ salvo';
+        var tag = topo && topo.querySelector('.vg-tag:not(.st):not(.av)');
+        if (tag) tag.textContent = novoA;
+        montarFiltros();
+        setTimeout(function () { ok.textContent = ''; }, 2500);
+      }, null, '', function () { s.value = antes || ''; ok.textContent = ''; });
+    });
+    linha.appendChild(s); linha.appendChild(ok);
+    card.appendChild(linha);
+  }
   function seletorStatus(card, onde, item, lista, depois) {
     var linha = novo('div', 'vg-status');
     var l = novo('label', '', onde === 'mapa' ? 'Como está' : 'Status');
@@ -2594,6 +2623,7 @@
     }
     c.appendChild(topo);
     c.appendChild(novo('h3', '', m.atividade));
+    seletorSetor(c, m, topo);
     var g = novo('div', 'vg-grade');
     campoVg(g, 'Quem faz hoje', m.quemFaz);
     campoVg(g, 'Quem vai fazer', m.quemVai);
