@@ -815,7 +815,7 @@
   var COM_ABAS = ['telaRegistrar', 'telaMapa', 'telaRegras', 'telaVisao', 'telaReuniao'];
   var NOMES_DESTINO = {
     mapa: 'Mapa das atividades', registro: 'Registro (regra)', cargo: 'Por cargo', projeto: '🚀 Vira projeto',
-    resolvida: 'Resolvida na hora', descartada: 'Descartada'
+    resolvida: 'Resolvida na hora', descartada: 'Descartada', aberto: '⏸ Fica em aberto'
   };
   var ROTULO_CAIXA = {
     'Vira atividade (Mapa)': 'mapa', 'Vira regra (Registro)': 'registro', 'Vira escopo/cargo (Por cargo)': 'cargo',
@@ -1700,11 +1700,20 @@
       campoLista(f, 'cCargo', 'Cargo', op.cargos, s.cargo.cargo);
       campoLista(f, 'cCampo', 'Em que parte', op.campos, s.cargo.campo);
       campoTexto(f, 'cTexto', 'Texto a acrescentar', s.cargo.texto, true);
+    } else if (k === 'aberto') {
+      info.textContent = '➜ Ainda não dá para decidir: o item continua na Caixa de entrada, com um responsável, e volta na pauta da próxima reunião (R16).';
     } else {
       info.textContent = '➜ Nenhuma outra aba muda. O item fica marcado como "' + NOMES_DESTINO[k] + '" na Caixa de entrada.';
     }
+    /* Responsável pelo item (coluna "Responsável" da Caixa). No projeto, é o responsável do próprio projeto. */
+    if (k !== 'projeto') {
+      var itR = est.pendentes[est.idx] || {};
+      campoLista(f, 'triResp', k === 'aberto' ? 'Quem fica responsável' : 'Responsável pelo encaminhamento (opcional)',
+        ['A definir'].concat(est.cfg.pessoas, ['Sócios']), itR.responsavel || 'A definir');
+    }
     el('btnConfirmar').disabled = false;
-    el('btnConfirmar').textContent = (k === 'resolvida' || k === 'descartada') ? 'Confirmar e fechar o item' : 'Confirmar e enviar para ' + NOMES_DESTINO[k];
+    el('btnConfirmar').textContent = k === 'aberto' ? 'Confirmar: fica em aberto'
+      : (k === 'resolvida' || k === 'descartada') ? 'Confirmar e fechar o item' : 'Confirmar e enviar para ' + NOMES_DESTINO[k];
   }
   function v(id) { var c = el(id); return c ? c.value : ''; }
   el('btnConfirmar').addEventListener('click', function () {
@@ -1714,9 +1723,12 @@
     if (k === 'registro') dados = { categoria: v('trCat'), regra: v('trRegra'), o_que_combina: v('trCombina'), quem_constroi: v('trQuem'), onde_fica: v('trOnde'), status: v('trStatus') };
     if (k === 'cargo') dados = { cargo: v('cCargo'), campo: v('cCampo'), texto: v('cTexto') };
     if (k === 'projeto') dados = { nome: v('tpNome'), objetivo: v('tpObjetivo'), responsavel: v('tpResp'), proximo_passo: v('tpProx') };
+    var resp = k === 'projeto' ? v('tpResp') : v('triResp');
+    if (resp === 'A definir') resp = '';
+    if (k === 'aberto' && !resp) { faltouEm(el('triResp'), 'Escolha quem fica responsável pelo item em aberto.'); return; }
     function enviarTriagem() {
-      chamar('aplicarTriagem', [{ linha: it.linha, texto: it.texto, destino: k, dados: dados, quem: est.quem, quemTrouxe: it.quem }], function (r) {
-        avisar(r.mensagem + ' A linha da Caixa de entrada foi marcada como encaminhada.', 'ok');
+      chamar('aplicarTriagem', [{ linha: it.linha, texto: it.texto, destino: k, dados: dados, quem: est.quem, quemTrouxe: it.quem, responsavel: resp }], function (r) {
+        avisar(r.mensagem + (r.aberto ? '' : ' A linha da Caixa de entrada foi marcada como encaminhada.'), 'ok');
         carregarPainel();
         est.idx++;
         setTimeout(mostrarItem, 900);
@@ -2035,8 +2047,10 @@
     var c = novo('div', 'card vg-card reu-dec');
     var topo = novo('div', 'vg-tags');
     if (d.destino) topo.appendChild(novo('span', 'vg-tag st', d.destino));
-    if (d.data || d.quem) topo.appendChild(novo('span', 'vg-tag', [d.data, d.quem].filter(Boolean).join(' · ')));
+    if (d.decididoEm) topo.appendChild(novo('span', 'vg-tag', '✅ decidido em ' + d.decididoEm));
+    if (d.responsavel) topo.appendChild(novo('span', 'vg-tag' + (d.responsavel === est.quem ? ' meu' : ''), '👤 ' + d.responsavel));
     c.appendChild(topo);
+    if (d.data || d.quem) c.appendChild(novo('small', 'vg-quando', 'Trazido ' + [d.data, d.quem ? 'por ' + d.quem : ''].filter(Boolean).join(' ')));
     c.appendChild(novo('p', 'reu-dec-txt', d.texto));
     if (d.obs) c.appendChild(novo('small', 'vg-quando', '→ ' + d.obs));
     return c;
@@ -2267,13 +2281,23 @@
     if (i.pauta) topo.appendChild(novo('span', 'vg-tag cod', '📅 Pauta da reunião'));
     if (i.tipo) topo.appendChild(novo('span', 'vg-tag', i.tipo));
     if (i.assunto) topo.appendChild(novo('span', 'vg-tag', i.assunto));
+    if (i.responsavel) topo.appendChild(novo('span', 'vg-tag' + (i.responsavel === est.quem ? ' meu' : ''), '👤 ' + i.responsavel));
     c.appendChild(topo);
     c.appendChild(novo('div', 'vg-texto', i.texto));
     c.appendChild(novo('small', '', [i.data, i.quem].filter(Boolean).join(' · ')));
     if (i.linha && !vg.rev) {
-      var ir = novo('button', 'vg-acao', '▶ Encaminhar este item agora'); ir.type = 'button'; ir.style.marginTop = '10px';
+      var acoes = novo('div', 'pj-acoes'); acoes.style.marginTop = '10px';
+      var ir = novo('button', 'vg-acao', '▶ Encaminhar agora'); ir.type = 'button';
       ir.addEventListener('click', function () { abrirReuniao(i.linha); });
-      c.appendChild(ir);
+      var pt = novo('button', 'vg-acao', i.pauta ? '✕ Tirar da pauta' : '📅 Pôr na pauta'); pt.type = 'button';
+      pt.addEventListener('click', function () {
+        chamar('marcarPauta', [{ quem: est.quem, linha: i.linha, texto: i.texto, pauta: !i.pauta }], function (r) {
+          toast('✓ ' + r.mensagem);
+          chamar('painel', [], function (d) { vg.dados = d; desenharVisao(); desenharInicio(); });
+        }, pt, 'Salvando…');
+      });
+      acoes.appendChild(ir); acoes.appendChild(pt);
+      c.appendChild(acoes);
     }
     return c;
   }
